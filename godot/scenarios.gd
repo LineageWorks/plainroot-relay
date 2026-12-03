@@ -327,3 +327,17 @@ static func _sorter_case(label: String, speed: int, events: Array, exits: Array,
 
 static func _exit(id: int, parcel: String, chute: String) -> Dictionary:
 	return {"id": id, "parcel": parcel, "chute": chute}
+
+
+static func assembly_templates() -> Array[Dictionary]:
+	var fan := _fan_board()
+	fan[CONTROL] = ["switch", 0]
+	var sorter: Dictionary = _sorter_chapter()[2].board.duplicate(true)
+	sorter.erase(Vector2i(3, 1))
+	return [
+		{"name": "Blank board", "machine": "fan", "board": {}, "initial": {}},
+		{"name": "Fan template", "machine": "fan", "board": fan, "initial": {}},
+		{"name": "Gate template", "machine": "gate", "board": _gate_board(),
+			"initial": {"gate_position": 50}},
+		{"name": "Sorter template", "machine": "sorter", "board": sorter, "initial": {}},
+	]

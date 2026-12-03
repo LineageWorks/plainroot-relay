@@ -435,3 +435,81 @@ msgstr "Посылка %s в нижний лоток"
 
 msgid "No parcel exits"
 msgstr "Ни одна посылка не вышла"
+
+msgid "Campaign"
+msgstr "Кампания"
+
+msgid "Free Assembly"
+msgstr "Свободная сборка"
+
+msgid "Play mode"
+msgstr "Режим игры"
+
+msgid "Project template"
+msgstr "Шаблон проекта"
+
+msgid "New project"
+msgstr "Новый проект"
+
+msgid "Open project"
+msgstr "Открыть проект"
+
+msgid "Save project"
+msgstr "Сохранить проект"
+
+msgid "Save copy"
+msgstr "Сохранить копию"
+
+msgid "Use current state for reset"
+msgstr "Сохранить текущее состояние для сброса"
+
+msgid "Discard the unsaved changes in this project?"
+msgstr "Отменить несохранённые изменения в этом проекте?"
+
+msgid "Build a circuit and try the machine with your own inputs."
+msgstr "Соберите цепь и испытайте механизм с выбранными входными данными."
+
+msgid "Use the tray to place machine parts, then connect their matching ports."
+msgstr "Возьмите детали из набора и соедините подходящие выводы."
+
+msgid "Relay project"
+msgstr "Проект Relay"
+
+msgid "Project opened."
+msgstr "Проект открыт."
+
+msgid "Project saved."
+msgstr "Проект сохранён."
+
+msgid "Reset will return to the current machine inputs and starting position."
+msgstr "После сброса будут восстановлены текущие входные данные и исходное положение механизма."
+
+msgid "Could not read the selected file."
+msgstr "Не удалось прочитать выбранный файл."
+
+msgid "Could not save the selected file."
+msgstr "Не удалось сохранить выбранный файл."
+
+msgid "The file is too large."
+msgstr "Файл слишком большой."
+
+msgid "This Relay file version is unsupported."
+msgstr "Эта версия файла Relay не поддерживается."
+
+msgid "The file is not a valid Relay project."
+msgstr "Файл не является допустимым проектом Relay."
+
+msgid "Use a .relay.json file name."
+msgstr "Используйте имя файла с расширением .relay.json."
+
+msgid "Blank board"
+msgstr "Пустая плата"
+
+msgid "Fan template"
+msgstr "Шаблон вентилятора"
+
+msgid "Gate template"
+msgstr "Шаблон ворот"
+
+msgid "Sorter template"
+msgstr "Шаблон сортировщика"

@@ -1,5 +1,6 @@
 extends SceneTree
 
+const ProjectStore = preload("res://project_store.gd")
 const Catalog = preload("res://scenarios.gd")
 const CaseRunner = preload("res://case_runner.gd")
 const Circuit = preload("res://circuit.gd")
@@ -98,6 +99,7 @@ func _exercise() -> void:
 	_exercise_fan_chapter(workbench)
 	_exercise_gate_chapter(workbench)
 	_exercise_sorter_chapter(workbench)
+	_exercise_assembly(workbench)
 	workbench._pick_scenario(1)
 	workbench.free()
 	var resumed := WORKBENCH.instantiate()
@@ -243,6 +245,48 @@ func _exercise_sorter_chapter(workbench: Control) -> void:
 	workbench._run_tests()
 	_check(workbench._passed(workbench.test_results), "Mixed Queue sorts each parcel and centers")
 	_check(workbench._optional_target_met(), "repair changes only the reset branch")
+
+
+func _exercise_assembly(workbench: Control) -> void:
+	workbench._new_project(0)
+	_check(workbench.circuit.board.is_empty(), "blank Free Assembly board")
+	workbench._new_project(1)
+	workbench._set_input(true, "switch_closed")
+	workbench._step_once()
+	_check(workbench.circuit.fan_running, "fan template is functional")
+	workbench._capture_initial()
+	var project: Dictionary = workbench.assembly_project
+	var path := "user://fan-project.relay.json"
+	var copy_path := "user://fan-copy.relay.json"
+	var old_id: String = project.id
+	_check(ProjectStore.save_project(path, project).is_empty(), "project saved")
+	var reopened := ProjectStore.load_project(path)
+	_check(reopened.has("project"), "valid project reopened")
+	if reopened.has("project"):
+		_check(reopened.project.board == project.board and reopened.project.id == old_id,
+			"project preserves the board and identity")
+		workbench._open_assembly(reopened.project)
+		workbench._step_once()
+		_check(workbench.circuit.fan_running, "saved inputs replay with identical output")
+	_check(ProjectStore.save_project(copy_path, project, true).is_empty(), "duplicate project saved")
+	_check(project.id != old_id, "duplicate has a new identity")
+	_check(ProjectStore.load_project(path).get("project", {}).get("id") == old_id,
+		"duplicate preserves the original")
+	var invalid_path := "user://invalid.relay.json"
+	var invalid := FileAccess.open(invalid_path, FileAccess.WRITE)
+	invalid.store_string('{"format":"plainroot-relay-project","version":8}')
+	invalid.close()
+	_check(ProjectStore.load_project(invalid_path).error == "version", "unknown versions fail")
+	invalid = FileAccess.open(invalid_path, FileAccess.WRITE)
+	invalid.store_string("x".repeat(ProjectStore.MAX_BYTES + 1))
+	invalid.close()
+	_check(ProjectStore.load_project(invalid_path).error == "large", "oversized projects fail")
+	var saved_text := FileAccess.get_file_as_string(path)
+	var invalid_data: Dictionary = JSON.parse_string(saved_text)
+	invalid_data.board[0].part = "unknown"
+	_check(ProjectStore.write_document(invalid_path, invalid_data).is_empty(), "invalid fixture written")
+	_check(ProjectStore.load_project(invalid_path).error == "invalid", "unknown parts fail")
+	_check(FileAccess.get_file_as_string(path) == saved_text, "failed loads preserve saved files")
 
 
 func _check(result: bool, description: String) -> void:

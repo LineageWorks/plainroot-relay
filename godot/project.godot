@@ -2,6 +2,8 @@ config_version=5
 
 [application]
 config/name="Plainroot Relay"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="plainroot/games/relay"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://assets/dark/launcher.png"
 run/main_scene="res://main.tscn"

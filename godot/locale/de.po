@@ -435,3 +435,81 @@ msgstr "Paket %s zur unteren Rutsche"
 
 msgid "No parcel exits"
 msgstr "Keine Pakete ausgetreten"
+
+msgid "Campaign"
+msgstr "Kampagne"
+
+msgid "Free Assembly"
+msgstr "Freier Aufbau"
+
+msgid "Play mode"
+msgstr "Spielmodus"
+
+msgid "Project template"
+msgstr "Projektvorlage"
+
+msgid "New project"
+msgstr "Neues Projekt"
+
+msgid "Open project"
+msgstr "Projekt öffnen"
+
+msgid "Save project"
+msgstr "Projekt speichern"
+
+msgid "Save copy"
+msgstr "Kopie speichern"
+
+msgid "Use current state for reset"
+msgstr "Aktuellen Zustand als Startzustand verwenden"
+
+msgid "Discard the unsaved changes in this project?"
+msgstr "Ungespeicherte Änderungen an diesem Projekt verwerfen?"
+
+msgid "Build a circuit and try the machine with your own inputs."
+msgstr "Baue einen Stromkreis und teste die Maschine mit eigenen Eingaben."
+
+msgid "Use the tray to place machine parts, then connect their matching ports."
+msgstr "Platziere die Bauteile aus der Palette und verbinde die passenden Anschlüsse."
+
+msgid "Relay project"
+msgstr "Relay-Projekt"
+
+msgid "Project opened."
+msgstr "Projekt geöffnet."
+
+msgid "Project saved."
+msgstr "Projekt gespeichert."
+
+msgid "Reset will return to the current machine inputs and starting position."
+msgstr "Beim Zurücksetzen werden die aktuellen Eingaben und die Ausgangsposition der Maschine wiederhergestellt."
+
+msgid "Could not read the selected file."
+msgstr "Die ausgewählte Datei konnte nicht gelesen werden."
+
+msgid "Could not save the selected file."
+msgstr "Die ausgewählte Datei konnte nicht gespeichert werden."
+
+msgid "The file is too large."
+msgstr "Die Datei ist zu groß."
+
+msgid "This Relay file version is unsupported."
+msgstr "Diese Relay-Dateiversion wird nicht unterstützt."
+
+msgid "The file is not a valid Relay project."
+msgstr "Die Datei enthält kein gültiges Relay-Projekt."
+
+msgid "Use a .relay.json file name."
+msgstr "Verwende einen Dateinamen mit .relay.json."
+
+msgid "Blank board"
+msgstr "Leere Platine"
+
+msgid "Fan template"
+msgstr "Lüftervorlage"
+
+msgid "Gate template"
+msgstr "Torvorlage"
+
+msgid "Sorter template"
+msgstr "Sortierervorlage"

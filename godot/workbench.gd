@@ -3,6 +3,7 @@ extends Control
 const Circuit = preload("res://circuit.gd")
 const Catalog = preload("res://scenarios.gd")
 const CaseRunner = preload("res://case_runner.gd")
+const ProjectStore = preload("res://project_store.gd")
 const TILE_SIZE := 58.0
 const TILE_GAP := 4
 const TWO_COLUMN_WIDTH := 940
@@ -19,6 +20,17 @@ var scenario_index := 0
 var progress: Dictionary
 var defaults: Dictionary = {"last-scenario": ""}
 var picker: OptionButton
+var mode_picker: OptionButton
+var assembly_controls: HFlowContainer
+var assembly_templates := Catalog.assembly_templates()
+var template_picker: OptionButton
+var assembly_project: Dictionary = {}
+var assembly_dirty := false
+var file_dialog: FileDialog
+var file_operation := ""
+var file_status: Label
+var discard_dialog: ConfirmationDialog
+var discard_action: Callable
 var progress_error := false
 var circuit: Circuit
 var saved_boards: Dictionary = {}
@@ -48,6 +60,7 @@ var hint_label: Label
 var tray: HFlowContainer
 var input_controls: Dictionary = {}
 var run_button: Button
+var verify_button: Button
 var rotate_button: Button
 var undo_button: Button
 var results_label: Label
@@ -70,6 +83,14 @@ func _ready() -> void:
 	var content := _stack(page, 18)
 
 	_label(content, tr("Plainroot Relay"), 32)
+	mode_picker = OptionButton.new()
+	mode_picker.add_item(tr("Campaign"))
+	mode_picker.add_item(tr("Free Assembly"))
+	mode_picker.accessibility_name = tr("Play mode")
+	mode_picker.custom_minimum_size.y = 44
+	mode_picker.item_selected.connect(_change_mode)
+	content.add_child(mode_picker)
+	_build_assembly_controls(content)
 	picker = OptionButton.new()
 	picker.accessibility_name = tr("Scenario")
 	picker.custom_minimum_size.y = 44
@@ -91,6 +112,7 @@ func _ready() -> void:
 	_build_board_panel(_card(columns))
 	_build_machine_panel(_card(columns))
 
+	_setup_file_dialogs()
 	resized.connect(_arrange_panels)
 	var initial_scenario := 0
 	for index in scenarios.size():
@@ -238,10 +260,151 @@ func _build_machine_panel(panel: VBoxContainer) -> void:
 	run_button = _button(playback, "", _toggle_run)
 	_button(playback, tr("Step"), _step_once)
 	_button(playback, tr("Reset simulation"), _reset_simulation)
-	var verify := _button(panel, tr("Run tests"), _run_tests)
-	verify.theme_type_variation = &"FilledButton"
+	verify_button = _button(panel, tr("Run tests"), _run_tests)
+	verify_button.theme_type_variation = &"FilledButton"
 	results_label = _wrapped(panel, "")
 	machine_note = _wrapped(panel, "")
+
+
+func _build_assembly_controls(content: Container) -> void:
+	assembly_controls = HFlowContainer.new()
+	content.add_child(assembly_controls)
+	template_picker = OptionButton.new()
+	template_picker.accessibility_name = tr("Project template")
+	template_picker.custom_minimum_size.y = 44
+	for template in assembly_templates:
+		template_picker.add_item(tr(template.name))
+	assembly_controls.add_child(template_picker)
+	_button(assembly_controls, tr("New project"), _confirm_new_project)
+	_button(assembly_controls, tr("Open project"), func() -> void: _confirm_open_project())
+	_button(assembly_controls, tr("Save project"), _choose_file.bind("save"))
+	_button(assembly_controls, tr("Save copy"), _choose_file.bind("copy"))
+	_button(assembly_controls, tr("Use current state for reset"), _capture_initial)
+	file_status = _wrapped(content, "")
+	file_status.hide()
+
+
+func _setup_file_dialogs() -> void:
+	file_dialog = FileDialog.new()
+	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
+	file_dialog.use_native_dialog = true
+	file_dialog.file_selected.connect(_file_selected)
+	add_child(file_dialog)
+	discard_dialog = ConfirmationDialog.new()
+	discard_dialog.dialog_text = tr("Discard the unsaved changes in this project?")
+	discard_dialog.confirmed.connect(func() -> void: discard_action.call())
+	add_child(discard_dialog)
+
+
+func _change_mode(index: int) -> void:
+	_show_file_status("")
+	if index == 0:
+		_load_scenario(scenario_index)
+	elif assembly_project.is_empty():
+		_new_project(0)
+	else:
+		_open_assembly(assembly_project)
+
+
+func _is_campaign() -> bool:
+	return scenario.get("mode", "campaign") == "campaign"
+
+
+func _confirm_new_project() -> void:
+	_confirm_replace(_new_project.bind(template_picker.selected))
+
+
+func _confirm_open_project() -> void:
+	_confirm_replace(_choose_file.bind("open"))
+
+
+func _confirm_replace(action: Callable) -> void:
+	if assembly_dirty:
+		discard_action = action
+		discard_dialog.popup_centered()
+	else:
+		action.call()
+
+
+func _new_project(index: int) -> void:
+	var template: Dictionary = assembly_templates[index]
+	assembly_dirty = false
+	_open_assembly(ProjectStore.new_project(template.machine, template.board, template.initial))
+	_show_file_status("")
+
+
+func _open_assembly(project: Dictionary) -> void:
+	assembly_project = project
+	mode_picker.select(1)
+	_load_workbench({
+		"id": project.id, "mode": "assembly", "machine": project.machine, "input": "manual",
+		"goal": "Build a circuit and try the machine with your own inputs.",
+		"hint": "Use the tray to place machine parts, then connect their matching ports.",
+		"locked": [], "parts": ProjectStore.parts_for(project.machine), "limits": {},
+		"cases": [], "board": project.board.duplicate(true), "initial": project.initial,
+	}, project.board)
+	assembly_project.board = circuit.board
+
+
+func _choose_file(operation: String) -> void:
+	file_operation = operation
+	var directory := ProjectSettings.globalize_path("user://projects")
+	DirAccess.make_dir_recursive_absolute(directory)
+	file_dialog.current_dir = directory
+	file_dialog.filters = PackedStringArray(["*.relay.json ; " + tr("Relay project")])
+	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE if operation == "open" else FileDialog.FILE_MODE_SAVE_FILE
+	if operation != "open":
+		file_dialog.current_file = "project.relay.json"
+	file_dialog.popup_centered_ratio(0.65)
+
+
+func _file_selected(path: String) -> void:
+	if file_operation == "open":
+		var result := ProjectStore.load_project(path)
+		if result.has("error"):
+			_show_file_status(_file_error(result.error))
+			return
+		assembly_dirty = false
+		_open_assembly(result.project)
+		_show_file_status(tr("Project opened."))
+		return
+	if not path.ends_with(".relay.json"):
+		_show_file_status(tr("Use a .relay.json file name."))
+		return
+	var error := ProjectStore.save_project(path, assembly_project, file_operation == "copy")
+	if error.is_empty():
+		assembly_dirty = false
+		scenario.board = circuit.board.duplicate(true)
+		_show_file_status(tr("Project saved."))
+	else:
+		_show_file_status(_file_error(error))
+
+
+func _capture_initial() -> void:
+	var initial: Dictionary = scenario.initial.duplicate(true)
+	initial.inputs = circuit.inputs.duplicate()
+	initial.inputs.erase("feed")
+	if circuit.machine == "gate":
+		initial.gate_position = circuit.gate.position
+	scenario.initial = initial
+	circuit.initial = initial
+	assembly_project.initial = initial
+	assembly_dirty = true
+	_show_file_status(tr("Reset will return to the current machine inputs and starting position."))
+
+
+func _show_file_status(message: String) -> void:
+	file_status.text = message
+	file_status.visible = not message.is_empty()
+
+
+func _file_error(code: String) -> String:
+	match code:
+		"read": return tr("Could not read the selected file.")
+		"write": return tr("Could not save the selected file.")
+		"large": return tr("The file is too large.")
+		"version": return tr("This Relay file version is unsupported.")
+		_: return tr("The file is not a valid Relay project.")
 
 
 func _refresh_scenario_picker() -> void:
@@ -269,13 +432,16 @@ func _save_progress(completed: bool) -> void:
 
 
 func _load_scenario(index: int) -> void:
-	if not scenario.is_empty():
-		saved_boards[scenario.id] = circuit.board
-	scenario = scenarios[index]
 	scenario_index = index
-	progress_error = false
-	circuit = Circuit.new(saved_boards.get(scenario.id, scenario.board),
-		scenario.get("machine", "fan"), scenario.get("initial", {}))
+	var next: Dictionary = scenarios[index]
+	_load_workbench(next, saved_boards.get(next.id, next.board))
+
+
+func _load_workbench(next: Dictionary, board: Dictionary) -> void:
+	if not scenario.is_empty() and _is_campaign():
+		saved_boards[scenario.id] = circuit.board
+	scenario = next
+	circuit = Circuit.new(board, scenario.get("machine", "fan"), scenario.get("initial", {}))
 	running = false
 	history.clear()
 	test_results.clear()
@@ -283,6 +449,9 @@ func _load_scenario(index: int) -> void:
 	goal_label.text = tr(scenario.goal)
 	hint_label.text = tr(scenario.hint)
 	hint_label.hide()
+	picker.visible = _is_campaign()
+	assembly_controls.visible = scenario.get("mode") == "assembly"
+	verify_button.visible = not scenario.cases.is_empty()
 
 	_clear_children(tray)
 	palette.clear()
@@ -300,7 +469,7 @@ func _load_scenario(index: int) -> void:
 		machine_note.text = tr("The gate driver stops if it receives both directions at once.")
 		_input_toggle("open_button", tr("Hold open"))
 		_input_toggle("close_button", tr("Hold close"))
-		if scenario.get("obstruction", false):
+		if scenario.get("obstruction", false) or not _is_campaign():
 			_input_toggle("obstacle", tr("Obstruction present"))
 	elif is_sorter:
 		machine_name.text = tr("Parcel sorter")
@@ -313,7 +482,7 @@ func _load_scenario(index: int) -> void:
 	else:
 		machine_name.text = tr("Cooling fan")
 		machine_note.text = tr("A motor needs a complete path to both battery terminals.")
-	if not is_gate and not is_sorter and scenario.input == "temperature":
+	if not is_gate and not is_sorter and (scenario.input == "temperature" or not _is_campaign()):
 		var row := HBoxContainer.new()
 		input_panel.add_child(row)
 		var caption := _label(row, tr("Workshop temperature"), 16)
@@ -326,6 +495,9 @@ func _load_scenario(index: int) -> void:
 		temperature.value_changed.connect(_set_input.bind("temperature"))
 		row.add_child(temperature)
 		input_controls["temperature"] = temperature
+		if not _is_campaign():
+			_input_toggle("switch_closed", tr("Close switch"))
+			_input_toggle("reversed", tr("Reverse battery"))
 	elif not is_gate and not is_sorter:
 		_input_toggle(scenario.input,
 			tr("Reverse battery") if scenario.input == "reversed" else tr("Close switch"))
@@ -337,6 +509,7 @@ func _load_scenario(index: int) -> void:
 func _input_toggle(id: String, label: String) -> void:
 	var toggle := CheckButton.new()
 	toggle.text = label
+	toggle.set_pressed_no_signal(circuit.inputs.belt_speed == 2 if id == "fast_belt" else circuit.inputs[id])
 	toggle.toggled.connect(_set_input.bind(id))
 	input_panel.add_child(toggle)
 	input_controls[id] = toggle
@@ -408,6 +581,9 @@ func _reset_board() -> void:
 
 
 func _board_changed() -> void:
+	if scenario.get("mode") == "assembly":
+		assembly_project.board = circuit.board
+		assembly_dirty = true
 	test_results.clear()
 	_update_results()
 	circuit.evaluate()
@@ -475,7 +651,7 @@ func _run_tests() -> void:
 
 func _update_results() -> void:
 	var lines := PackedStringArray()
-	if test_results.is_empty():
+	if test_results.is_empty() and not scenario.cases.is_empty():
 		lines.append(tr("Run the scenario tests to check your circuit."))
 	for result in test_results:
 		var outcome := tr("Pass") if result.passed else tr("Fail")

@@ -435,3 +435,81 @@ msgstr "الطرد %s إلى المجرى السفلي"
 
 msgid "No parcel exits"
 msgstr "لم يخرج أي طرد"
+
+msgid "Campaign"
+msgstr "الحملة"
+
+msgid "Free Assembly"
+msgstr "التركيب الحر"
+
+msgid "Play mode"
+msgstr "وضع اللعب"
+
+msgid "Project template"
+msgstr "قالب المشروع"
+
+msgid "New project"
+msgstr "مشروع جديد"
+
+msgid "Open project"
+msgstr "فتح مشروع"
+
+msgid "Save project"
+msgstr "حفظ المشروع"
+
+msgid "Save copy"
+msgstr "حفظ نسخة"
+
+msgid "Use current state for reset"
+msgstr "استخدم الحالة الحالية عند إعادة الضبط"
+
+msgid "Discard the unsaved changes in this project?"
+msgstr "هل تريد تجاهل تغييرات هذا المشروع غير المحفوظة؟"
+
+msgid "Build a circuit and try the machine with your own inputs."
+msgstr "ابنِ دارة وجرّب الآلة بمدخلات من اختيارك."
+
+msgid "Use the tray to place machine parts, then connect their matching ports."
+msgstr "ضع قطع الآلة من قائمة القطع ثم صِل المنافذ المتوافقة."
+
+msgid "Relay project"
+msgstr "مشروع Relay"
+
+msgid "Project opened."
+msgstr "فُتح المشروع."
+
+msgid "Project saved."
+msgstr "حُفظ المشروع."
+
+msgid "Reset will return to the current machine inputs and starting position."
+msgstr "ستعيد عملية إعادة الضبط مدخلات الآلة الحالية وموضع البداية."
+
+msgid "Could not read the selected file."
+msgstr "تعذّرت قراءة الملف المحدد."
+
+msgid "Could not save the selected file."
+msgstr "تعذّر حفظ الملف المحدد."
+
+msgid "The file is too large."
+msgstr "الملف كبير جدًا."
+
+msgid "This Relay file version is unsupported."
+msgstr "إصدار ملف Relay هذا غير مدعوم."
+
+msgid "The file is not a valid Relay project."
+msgstr "الملف ليس مشروع Relay صالحًا."
+
+msgid "Use a .relay.json file name."
+msgstr "استخدم اسم ملف ينتهي بـ .relay.json."
+
+msgid "Blank board"
+msgstr "لوحة فارغة"
+
+msgid "Fan template"
+msgstr "قالب المروحة"
+
+msgid "Gate template"
+msgstr "قالب البوابة"
+
+msgid "Sorter template"
+msgstr "قالب الفارز"

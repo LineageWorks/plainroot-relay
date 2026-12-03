@@ -84,6 +84,7 @@ func reset() -> void:
 	elif machine == "sorter":
 		inputs = {"feed": "", "belt_speed": initial.get("belt_speed", 1)}
 		sorter.reset()
+	inputs.merge(initial.get("inputs", {}), true)
 	fault = ""
 	fan_running = false
 	supply.clear()

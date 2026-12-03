@@ -33,6 +33,14 @@ power. **Run tests** checks a fresh simulation with the switch open and
 closed and leaves the workbench's current simulation intact. The model
 reports a short when traces directly connect the two battery terminals.
 
+## Free Assembly
+
+Choose **Free Assembly** in the play mode list. Start from a blank board
+or a fan, gate, or sorter template. **Use current state for reset** records
+the machine's current inputs and starting position. **Save project** writes
+a local `.relay.json` file. **Open project** resumes the saved board and
+starts the machine paused. **Save copy** gives the project a fresh identity.
+
 ## Design documents
 
 - [Roadmap](docs/roadmap.md) for milestones and release checks.

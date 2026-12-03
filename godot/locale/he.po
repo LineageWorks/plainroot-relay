@@ -435,3 +435,81 @@ msgstr "חבילה %s למסילה התחתונה"
 
 msgid "No parcel exits"
 msgstr "אין חבילות שיצאו"
+
+msgid "Campaign"
+msgstr "מערכה"
+
+msgid "Free Assembly"
+msgstr "הרכבה חופשית"
+
+msgid "Play mode"
+msgstr "מצב משחק"
+
+msgid "Project template"
+msgstr "תבנית פרויקט"
+
+msgid "New project"
+msgstr "פרויקט חדש"
+
+msgid "Open project"
+msgstr "פתיחת פרויקט"
+
+msgid "Save project"
+msgstr "שמירת פרויקט"
+
+msgid "Save copy"
+msgstr "שמירת עותק"
+
+msgid "Use current state for reset"
+msgstr "השתמשו במצב הנוכחי לאיפוס"
+
+msgid "Discard the unsaved changes in this project?"
+msgstr "האם לבטל את השינויים שלא נשמרו בפרויקט הזה?"
+
+msgid "Build a circuit and try the machine with your own inputs."
+msgstr "בנו מעגל ונסו את המכונה עם הקלטים שתבחרו."
+
+msgid "Use the tray to place machine parts, then connect their matching ports."
+msgstr "הציבו חלקים מהמגש וחברו בין החיבורים המתאימים."
+
+msgid "Relay project"
+msgstr "פרויקט Relay"
+
+msgid "Project opened."
+msgstr "הפרויקט נפתח."
+
+msgid "Project saved."
+msgstr "הפרויקט נשמר."
+
+msgid "Reset will return to the current machine inputs and starting position."
+msgstr "האיפוס יחזיר את קלטי המכונה ואת מיקום ההתחלה הנוכחיים."
+
+msgid "Could not read the selected file."
+msgstr "לא ניתן לקרוא את הקובץ שנבחר."
+
+msgid "Could not save the selected file."
+msgstr "לא ניתן לשמור את הקובץ שנבחר."
+
+msgid "The file is too large."
+msgstr "הקובץ גדול מדי."
+
+msgid "This Relay file version is unsupported."
+msgstr "גרסת הקובץ הזו של Relay אינה נתמכת."
+
+msgid "The file is not a valid Relay project."
+msgstr "הקובץ אינו פרויקט Relay תקין."
+
+msgid "Use a .relay.json file name."
+msgstr "השתמשו בשם קובץ שמסתיים ב־.relay.json."
+
+msgid "Blank board"
+msgstr "לוח ריק"
+
+msgid "Fan template"
+msgstr "תבנית מאוורר"
+
+msgid "Gate template"
+msgstr "תבנית שער"
+
+msgid "Sorter template"
+msgstr "תבנית ממיין"
