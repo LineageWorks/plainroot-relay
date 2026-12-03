@@ -13,9 +13,15 @@ just test-relay
 just stage-relay
 ```
 
-Run these commands from the Games root. Relay uses the workspace Godot
-toolchain and Godot's gettext catalogs. It can also be opened directly from
-`godot/project.godot`.
+Run these commands from the Games root with the sibling Plainroot API built.
+Relay uses the workspace Godot toolchain, Godot gettext catalogs, and the
+shared `plainroot-godot` extension. It follows Plainroot Appearance while
+open and uses the system color-scheme preference as its fallback. The
+workbench controls use `plainroot-ui` color and spacing tokens, and the
+circuit and fan artwork follow the selected light or dark variant.
+
+Run `just build-relay` before opening `godot/project.godot` in the editor so
+the native extension and its libraries are available.
 
 Select a tile and rotate, replace, or clear its trace. Tab moves between
 controls. Arrow keys move around the board, R rotates, and Ctrl+Z undoes an

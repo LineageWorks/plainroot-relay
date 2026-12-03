@@ -26,6 +26,17 @@ func _exercise() -> void:
 	_check(workbench.is_layout_rtl() == (locale in ["ar", "he"]), "locale layout direction")
 	_check(workbench.fan.texture != null and workbench.cells.size() == 35, "workbench scene")
 	_check(circuit.tick == 0 and not workbench.running, "starts paused")
+	var initial_tokens: Dictionary = workbench.theme_source.get_system_tokens(workbench.portal_dark)
+	_check(workbench.backdrop.color == initial_tokens.surface, "uses the Plainroot system surface")
+	_check(workbench.theme.get_color("font_color", "Label") == initial_tokens.on_surface,
+		"uses the Plainroot system foreground")
+	for viewport_size in [Vector2(390, 844), Vector2(768, 1024), Vector2(1366, 768)]:
+		workbench.size = viewport_size
+		await process_frame
+		_check(workbench.page.get_combined_minimum_size().x <= viewport_size.x,
+			"workbench fits at %s" % viewport_size)
+		_check(workbench.columns.vertical == (viewport_size.x < workbench.TWO_COLUMN_WIDTH),
+			"workbench reflows at %s" % viewport_size)
 
 	workbench._run_tests()
 	_check(workbench.test_results.size() == 2, "one case for each switch position")
@@ -52,8 +63,16 @@ func _exercise() -> void:
 	workbench._set_switch(true)
 	workbench._step_once()
 	_check(circuit.tick * Circuit.TICK_MS == 20 and circuit.fan_running, "fixed tick keeps the edited board")
-	workbench._toggle_theme()
-	_check(workbench.fan.texture.resource_path.ends_with("light/fan-on.png"), "light fan artwork")
+	for dark in [false, true]:
+		var variant: Dictionary = workbench.theme_source.get_tokens(dark)
+		workbench._apply_theme(variant)
+		var asset_theme := "dark" if dark else "light"
+		_check(workbench.fan.texture.resource_path.ends_with(asset_theme + "/fan-on.png"),
+			"matches artwork to Plainroot theme variant")
+		_check(workbench.backdrop.color == variant.surface and circuit.fan_running,
+			"theme updates preserve the running circuit")
+		_check(workbench.theme.get_stylebox("normal", "FilledButton").bg_color == variant.primary,
+			"primary action uses the Plainroot accent")
 
 	workbench._select(Circuit.BATTERY)
 	workbench._edit([])

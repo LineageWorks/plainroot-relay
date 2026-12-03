@@ -2,7 +2,13 @@ extends Control
 
 const Circuit = preload("res://circuit.gd")
 const PART_IDS := ["straight", "elbow", "junction", ""]
-const TILE_SIZE := Vector2(58, 58)
+const TILE_SIZE := 58.0
+const TILE_GAP := 4
+const TWO_COLUMN_WIDTH := 940
+
+var theme_source := PlainrootTheme.new()
+var tokens: Dictionary
+var portal_dark := true
 
 var circuit := Circuit.new()
 var history: Array[Dictionary] = []
@@ -13,7 +19,6 @@ var fixed_pads: Dictionary = {}
 var textures: Dictionary = {}
 var selected := Vector2i(2, 1)
 var running := false
-var light := false
 var test_results: Array[Dictionary] = []
 var columns: BoxContainer
 var fan: TextureRect
@@ -24,7 +29,7 @@ var run_button: Button
 var rotate_button: Button
 var undo_button: Button
 var results_label: Label
-var theme_button: Button
+var page: MarginContainer
 var backdrop: ColorRect
 var palette: Array[Button] = []
 
@@ -38,15 +43,11 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	add_child(scroll)
-	var page := _margin(scroll, 24)
+	page = _margin(scroll, 0)
 	page.size_flags_horizontal = SIZE_EXPAND_FILL
 	var content := _stack(page, 18)
 
-	var header := HBoxContainer.new()
-	content.add_child(header)
-	var heading := _label(header, tr("Plainroot Relay"), 32)
-	heading.size_flags_horizontal = SIZE_EXPAND_FILL
-	theme_button = _button(header, "", _toggle_theme)
+	_label(content, tr("Plainroot Relay"), 32)
 	_label(content, tr("Fan Bench"), 24)
 	_wrapped(content, tr("Complete the circuit so the fan runs only when the switch is closed."))
 
@@ -57,13 +58,28 @@ func _ready() -> void:
 	_build_machine_panel(_card(columns))
 
 	resized.connect(_arrange_panels)
-	_arrange_panels()
-	_apply_theme()
-	_refresh()
+	theme_source.follow_system_theme()
+	portal_dark = _system_prefers_dark()
+	_apply_theme(theme_source.get_system_tokens(portal_dark))
+
+	var poll := Timer.new()
+	poll.wait_time = 0.25
+	poll.timeout.connect(_check_system_theme)
+	add_child(poll)
+	poll.start()
 
 
 func _arrange_panels() -> void:
-	columns.vertical = size.x < 940
+	columns.vertical = size.x < TWO_COLUMN_WIDTH
+	var compact := size.x < 580
+	var card_inset: float = tokens.space_3
+	var page_inset: float = tokens.space_3 if compact else tokens.space_6
+	for side in ["top", "bottom", "left", "right"]:
+		page.add_theme_constant_override("margin_" + side, roundi(page_inset))
+	var available := size.x - 2.0 * (page_inset + card_inset) - (Circuit.SIZE.x - 1) * TILE_GAP - 16.0
+	var tile_side := clampf(floorf(available / Circuit.SIZE.x), 40.0, TILE_SIZE)
+	for button: Button in cells.values():
+		button.custom_minimum_size = Vector2(tile_side, tile_side)
 
 
 func _build_board_panel(panel: VBoxContainer) -> void:
@@ -73,8 +89,8 @@ func _build_board_panel(panel: VBoxContainer) -> void:
 	grid.columns = Circuit.SIZE.x
 	grid.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	grid.size_flags_horizontal = SIZE_SHRINK_CENTER
-	grid.add_theme_constant_override("h_separation", 4)
-	grid.add_theme_constant_override("v_separation", 4)
+	grid.add_theme_constant_override("h_separation", TILE_GAP)
+	grid.add_theme_constant_override("v_separation", TILE_GAP)
 	panel.add_child(grid)
 	for row in Circuit.SIZE.y:
 		for column in Circuit.SIZE.x:
@@ -104,7 +120,8 @@ func _build_board_panel(panel: VBoxContainer) -> void:
 
 func _create_cell(grid: GridContainer, cell: Vector2i) -> void:
 	var button := Button.new()
-	button.custom_minimum_size = TILE_SIZE
+	button.custom_minimum_size = Vector2(TILE_SIZE, TILE_SIZE)
+	button.theme_type_variation = &"CircuitTile"
 	grid.add_child(button)
 	cells[cell] = button
 	button.pressed.connect(_select.bind(cell))
@@ -118,7 +135,7 @@ func _create_cell(grid: GridContainer, cell: Vector2i) -> void:
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = MOUSE_FILTER_IGNORE
-	picture.pivot_offset = TILE_SIZE / 2.0 - Vector2(3, 3)
+	picture.resized.connect(func() -> void: picture.pivot_offset = picture.size / 2.0)
 	button.add_child(picture)
 	sprites[cell] = picture
 	var mark := Label.new()
@@ -134,9 +151,19 @@ func _create_cell(grid: GridContainer, cell: Vector2i) -> void:
 		for side: int in Circuit.ports(circuit.board[cell]):
 			var pad := ColorRect.new()
 			pad.size = Vector2(8, 8)
-			pad.position = (TILE_SIZE - pad.size) / 2.0 + Vector2(Circuit.DIRECTIONS[side]) * 24
 			pad.mouse_filter = MOUSE_FILTER_IGNORE
 			button.add_child(pad)
+			var direction := Vector2(Circuit.DIRECTIONS[side])
+			var anchor := (direction + Vector2.ONE) / 2.0
+			pad.anchor_left = anchor.x
+			pad.anchor_right = anchor.x
+			pad.anchor_top = anchor.y
+			pad.anchor_bottom = anchor.y
+			var center := -direction * 5.0
+			pad.offset_left = center.x - 4.0
+			pad.offset_right = center.x + 4.0
+			pad.offset_top = center.y - 4.0
+			pad.offset_bottom = center.y + 4.0
 			pads[side] = pad
 		fixed_pads[cell] = pads
 
@@ -165,7 +192,7 @@ func _build_machine_panel(panel: VBoxContainer) -> void:
 	_button(playback, tr("Step"), _step_once)
 	_button(playback, tr("Reset simulation"), _reset_simulation)
 	var verify := _button(panel, tr("Run tests"), _run_tests)
-	verify.custom_minimum_size.y = 44
+	verify.theme_type_variation = &"FilledButton"
 	results_label = _wrapped(panel, tr("Check the fan with the switch open and closed."))
 	_wrapped(panel, tr("This model uses an ideal switch and motor. A motor needs a complete path to both battery terminals."))
 
@@ -295,6 +322,7 @@ func _refresh() -> void:
 	undo_button.disabled = history.is_empty()
 	fan.texture = _texture("fan-on" if circuit.fan_running else "fan-off")
 	fan_label.text = tr("Short circuit") if circuit.shorted else _fan_state(circuit.fan_running)
+	fan_label.add_theme_color_override("font_color", tokens.error if circuit.shorted else tokens.on_surface)
 	run_button.text = tr("Pause") if running else tr("Run")
 
 
@@ -322,52 +350,71 @@ func _render_cell(cell: Vector2i) -> void:
 		for side: int in pads:
 			var pad: ColorRect = pads[side]
 			var powered := circuit.supply.has(Circuit.terminal(cell, side))
-			if powered:
-				pad.color = Color("#14704c") if light else Color("#a4e9b1")
-			else:
-				pad.color = Color("#8a5437") if light else Color("#dba975")
+			pad.color = tokens.primary if powered else tokens.outline
 	var button: Button = cells[cell]
 	var tooltip := _part_name(id)
 	if live:
 		tooltip = tr("%s, powered") % tooltip
 	button.tooltip_text = tooltip
 	button.accessibility_name = tr("Row %d, column %d: %s") % [cell.y + 1, cell.x + 1, tooltip]
-	button.add_theme_stylebox_override("normal", _style(Color.TRANSPARENT,
-		Color("#7bcc9d") if cell == selected else Color.TRANSPARENT, 2))
+	button.theme_type_variation = &"SelectedCircuitTile" if cell == selected else &"CircuitTile"
 
 
-func _toggle_theme() -> void:
-	light = not light
-	_apply_theme()
+func _system_prefers_dark() -> bool:
+	return not DisplayServer.is_dark_mode_supported() or DisplayServer.is_dark_mode()
+
+
+func _check_system_theme() -> void:
+	var dark := _system_prefers_dark()
+	if theme_source.dispatch_system_theme() or dark != portal_dark:
+		portal_dark = dark
+		_apply_theme(theme_source.get_system_tokens(dark))
+
+
+func _apply_theme(next_tokens: Dictionary) -> void:
+	tokens = next_tokens
+	backdrop.color = tokens.surface
+	var ui := Theme.new()
+	ui.default_font_size = 17
+	ui.set_color("font_color", "Label", tokens.on_surface)
+	ui.set_type_variation(&"FilledButton", &"Button")
+	_button_styles(ui, &"Button", tokens.surface_container_high, tokens.on_surface)
+	_button_styles(ui, &"CheckButton", tokens.surface_container_high, tokens.on_surface)
+	_button_styles(ui, &"FilledButton", tokens.primary, tokens.on_primary)
+	ui.set_stylebox("panel", "PanelContainer",
+		_style(tokens.surface_container, tokens.outline_variant, 16, tokens.space_3))
+	ui.set_type_variation(&"CircuitTile", &"Button")
+	ui.set_type_variation(&"SelectedCircuitTile", &"CircuitTile")
+	ui.set_stylebox("normal", &"CircuitTile", _style(Color.TRANSPARENT, tokens.outline_variant, 7, 0))
+	ui.set_stylebox("normal", &"SelectedCircuitTile", _style(Color.TRANSPARENT, tokens.primary, 7, 0, 2))
+	ui.set_stylebox("hover", &"CircuitTile", _style(tokens.surface_container_high, tokens.outline, 7, 0))
+	ui.set_stylebox("pressed", &"CircuitTile", _style(tokens.surface_container, tokens.primary, 7, 0, 2))
+	ui.set_stylebox("focus", &"CircuitTile", _style(Color.TRANSPARENT, tokens.on_surface, 7, 0, 2))
+	theme = ui
+	_arrange_panels()
 	_refresh()
 
 
-func _apply_theme() -> void:
-	var base := Color("#ece8dc") if light else Color("#141e1b")
-	var surface := Color("#f9f5e9") if light else Color("#1e2b27")
-	var text := Color("#172f27") if light else Color("#f3edda")
-	var border := Color("#aea899") if light else Color("#445b53")
-	var accent := Color("#14704c") if light else Color("#a4e9b1")
-	backdrop.color = base
-	var ui := Theme.new()
-	ui.default_font_size = 17
-	ui.set_color("font_color", "Label", text)
-	for widget in ["Button", "CheckButton"]:
-		ui.set_color("font_color", widget, text)
-		ui.set_color("font_hover_color", widget, accent)
-		ui.set_color("font_focus_color", widget, text)
-		ui.set_color("font_pressed_color", widget, accent)
-		ui.set_stylebox("normal", widget, _style(base, border))
-		ui.set_stylebox("hover", widget, _style(surface, accent))
-		ui.set_stylebox("pressed", widget, _style(base, accent))
-		ui.set_stylebox("focus", widget, _style(Color.TRANSPARENT, accent, 2))
-	ui.set_stylebox("panel", "PanelContainer", _style(surface, border))
-	theme = ui
-	theme_button.text = tr("Dark theme") if light else tr("Light theme")
+func _button_styles(ui: Theme, kind: StringName, fill: Color, text: Color) -> void:
+	var normal := _style(fill, Color.TRANSPARENT, 22, tokens.space_3, 0)
+	var hover := _style(fill.lerp(text, 0.08), Color.TRANSPARENT, 22, tokens.space_3, 0)
+	var pressed := _style(fill.lerp(text, 0.12), Color.TRANSPARENT, 22, tokens.space_3, 0)
+	var disabled := _style(tokens.surface_container, Color.TRANSPARENT, 22, tokens.space_3, 0)
+	var states := {"normal": normal, "hover": hover, "pressed": pressed,
+		"hover_pressed": pressed, "disabled": disabled}
+	for state in states:
+		ui.set_stylebox(state, kind, states[state])
+		ui.set_stylebox(state + "_mirrored", kind, states[state])
+	ui.set_stylebox("focus", kind, _style(Color.TRANSPARENT, text, 22, 0, 2))
+	for state in ["font_color", "font_hover_color", "font_focus_color",
+			"font_pressed_color", "font_hover_pressed_color"]:
+		ui.set_color(state, kind, text)
+	ui.set_color("font_disabled_color", kind,
+		tokens.on_surface.lerp(tokens.surface_container, 0.62))
 
 
 func _texture(asset: String) -> Texture2D:
-	var path := "res://assets/%s/%s.png" % ["light" if light else "dark", asset]
+	var path := "res://assets/%s/%s.png" % ["dark" if tokens.dark else "light", asset]
 	if not textures.has(path):
 		textures[path] = load(path)
 	return textures[path]
@@ -405,7 +452,7 @@ func _wrapped(parent: Container, value: String) -> Label:
 func _button(parent: Container, value: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = value
-	button.custom_minimum_size.y = 36
+	button.custom_minimum_size.y = 44
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
@@ -422,7 +469,7 @@ func _card(parent: Container) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = SIZE_EXPAND_FILL
 	parent.add_child(panel)
-	return _stack(_margin(panel, 16), 12)
+	return _stack(panel, 12)
 
 
 func _margin(parent: Container, pixels: int) -> MarginContainer:
@@ -433,12 +480,14 @@ func _margin(parent: Container, pixels: int) -> MarginContainer:
 	return margin
 
 
-func _style(fill: Color, border: Color, width: int = 1) -> StyleBoxFlat:
+func _style(fill: Color, border: Color, radius: int, padding: float, width: int = 1) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(width)
-	style.set_corner_radius_all(7)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
+	style.set_corner_radius_all(radius)
+	style.content_margin_left = padding
+	style.content_margin_right = padding
+	style.content_margin_top = padding * 0.5
+	style.content_margin_bottom = padding * 0.5
 	return style

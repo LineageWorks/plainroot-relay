@@ -105,12 +105,6 @@ msgstr "%s, תחת מתח"
 msgid "Row %d, column %d: %s"
 msgstr "שורה %d, עמודה %d: %s"
 
-msgid "Dark theme"
-msgstr "ערכת עיצוב כהה"
-
-msgid "Light theme"
-msgstr "ערכת עיצוב בהירה"
-
 msgid "Battery"
 msgstr "סוללה"
 

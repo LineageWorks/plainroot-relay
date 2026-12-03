@@ -105,12 +105,6 @@ msgstr "%s, под напряжением"
 msgid "Row %d, column %d: %s"
 msgstr "Строка %d, столбец %d: %s"
 
-msgid "Dark theme"
-msgstr "Тёмная тема"
-
-msgid "Light theme"
-msgstr "Светлая тема"
-
 msgid "Battery"
 msgstr "Батарея"
 

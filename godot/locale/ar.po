@@ -105,12 +105,6 @@ msgstr "%s، تحت الجهد"
 msgid "Row %d, column %d: %s"
 msgstr "صف %d، عمود %d: %s"
 
-msgid "Dark theme"
-msgstr "مظهر داكن"
-
-msgid "Light theme"
-msgstr "مظهر فاتح"
-
 msgid "Battery"
 msgstr "بطارية"
 
