@@ -216,3 +216,130 @@ msgstr "Das nächste Szenario ist in der Szenarioliste verfügbar."
 
 msgid "Campaign progress could not be saved."
 msgstr "Der Kampagnenfortschritt konnte nicht gespeichert werden."
+
+msgid "Gate Jog"
+msgstr "Tor im Tippbetrieb"
+
+msgid "Move the gate in both directions and make it stop at each end."
+msgstr "Bewege das Tor in beide Richtungen und lass es an den Endlagen stoppen."
+
+msgid "Follow each button to the driver. Connect the open-limit sensor to the open-side contact."
+msgstr "Verfolge den Weg von jeder Taste zum Treiber. Verbinde den Sensor der Offenstellung mit dem Kontakt zum Öffnen."
+
+msgid "Open to the limit"
+msgstr "Bis zur Offenstellung öffnen"
+
+msgid "Close to the limit"
+msgstr "Bis zur Schließstellung schließen"
+
+msgid "Both directions requested"
+msgstr "Beide Richtungen angefordert"
+
+msgid "Clear Doorway"
+msgstr "Freie Durchfahrt"
+
+msgid "Close the gate when the doorway is clear. Ignore close requests while it is blocked."
+msgstr "Schließe das Tor bei freier Durchfahrt. Ignoriere Schließbefehle, solange der Weg versperrt ist."
+
+msgid "Put a cut-off contact in the close path. Connect the optical sensor to its upper port."
+msgstr "Füge einen Abschaltkontakt in den Schließpfad ein. Verbinde den optischen Sensor mit seinem oberen Anschluss."
+
+msgid "Clear close"
+msgstr "Schließen bei freier Durchfahrt"
+
+msgid "Blocked close"
+msgstr "Schließbefehl bei Hindernis"
+
+msgid "Open with obstruction"
+msgstr "Öffnen bei Hindernis"
+
+msgid "Reopen"
+msgstr "Wieder öffnen"
+
+msgid "Close the gate when clear. If an obstacle appears during closing, reopen the gate."
+msgstr "Schließe das Tor bei freier Durchfahrt. Öffne es wieder, wenn beim Schließen ein Hindernis auftaucht."
+
+msgid "Observe the reopen signal at the relay. Follow it upward to the open-command combiner."
+msgstr "Beobachte das Wiederöffnungssignal am Relais. Verfolge es nach oben bis zur Zusammenführung der Öffnungsbefehle."
+
+msgid "Obstacle during closure"
+msgstr "Hindernis beim Schließen"
+
+msgid "Obstacle clears before the gate opens"
+msgstr "Hindernis verschwindet vor dem vollständigen Öffnen"
+
+msgid "Gate opening"
+msgstr "Toröffnung"
+
+msgid "Sliding gate"
+msgstr "Schiebetor"
+
+msgid "The gate driver stops if it receives both directions at once."
+msgstr "Der Tortreiber stoppt, wenn er beide Richtungen gleichzeitig empfängt."
+
+msgid "Hold open"
+msgstr "Öffnungstaste halten"
+
+msgid "Hold close"
+msgstr "Schließtaste halten"
+
+msgid "Obstruction present"
+msgstr "Hindernis vorhanden"
+
+#, python-format
+msgid "At %d ms: unexpected state %s."
+msgstr "Bei %d ms: unerwarteter Zustand %s."
+
+msgid "Both requests blocked"
+msgstr "Beide Befehle gesperrt"
+
+msgid "Closing"
+msgstr "Schließt"
+
+msgid "Opening"
+msgstr "Öffnet"
+
+msgid "Gate stopped"
+msgstr "Tor steht"
+
+msgid "At open limit"
+msgstr "In der Offenstellung"
+
+msgid "Away from open limit"
+msgstr "Außerhalb der Offenstellung"
+
+msgid "At closed limit"
+msgstr "In der Schließstellung"
+
+msgid "Away from closed limit"
+msgstr "Außerhalb der Schließstellung"
+
+msgid "Directions available"
+msgstr "Richtungen verfügbar"
+
+msgid "Open command"
+msgstr "Öffnungsbefehl"
+
+msgid "Close command"
+msgstr "Schließbefehl"
+
+msgid "Open-limit sensor"
+msgstr "Sensor der Offenstellung"
+
+msgid "Closed-limit sensor"
+msgstr "Sensor der Schließstellung"
+
+msgid "Optical sensor"
+msgstr "Optischer Sensor"
+
+msgid "Cut-off contact"
+msgstr "Abschaltkontakt"
+
+msgid "Reopen relay"
+msgstr "Wiederöffnungsrelais"
+
+msgid "Open-command combiner"
+msgstr "Zusammenführung der Öffnungsbefehle"
+
+msgid "Gate driver"
+msgstr "Tortreiber"

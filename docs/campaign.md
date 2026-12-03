@@ -1,7 +1,7 @@
 # Relay campaign specifications
 
-Fan Bench, Warm Workshop, and Backward Fan are playable. The gate and
-sorter chapters are design specifications. Each level gives the player a goal and an imperfect starting
+The fan and gate chapters are playable. The sorter chapter is a design
+specification. Each level gives the player a goal and an imperfect starting
 board. The reference circuit is a development fixture. Any circuit that
 respects the scenario's edit limits and passes its required tests solves it.
 Optional targets reward circuit design and test coverage.
@@ -83,8 +83,8 @@ Optional targets reward circuit design and test coverage.
 
 **Goal** Move the gate in both directions and stop automatically at each end.
 
-- **Starter board** Lock the motor driver, two end-stop sensors, and two jog
-  buttons. Seed the power rail. Leave one gap in each direction path and one
+- **Starter board** Lock the powered motor driver, two end-stop sensors, and
+  two jog buttons. Leave one gap in each direction path and one
   missing end-stop connection. Supply traces and limit-switch contacts.
 - **Reference** Route each jog button through its matching normally closed
   limit contact into the driver's direction input. Holding both requests

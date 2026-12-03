@@ -5,8 +5,8 @@ Players inspect live signals, edit a circuit, and run repeatable tests. The
 campaign introduces a new idea through a build, a modification, and a repair
 for each machine. There is no time pressure on editing.
 
-**Current build.** The fan chapter is playable with three scenarios, hints,
-optional targets, saved progression, and a shared fixed-step test runner.
+**Current build.** The fan and gate chapters are playable with six scenarios,
+hints, optional targets, saved progression, and a fixed-step test runner.
 Relay follows the Plainroot system theme and ships in English, German,
 Russian, Arabic, and Hebrew.
 
@@ -26,12 +26,13 @@ and project formats.
 
 ## Next implementation milestone
 
-1. Add the sliding gate's position and end-stop signals to the fixed-step
-   model. Introduce open and close inputs and a visible gate preview.
-2. Author Gate Jog as the first gate scenario. Verify both directions,
-   stopping at the matching limit, and interlocking simultaneous requests.
-3. Reuse that gate in Clear Doorway, then use the timed obstruction fixture
-   to author and verify Reopen.
+1. Add a belt model that records each parcel's arrival ID, chute, and exit
+   order. Build First Parcel using a maintained detector signal.
+2. Add a pulsed detector and a configurable teaching timer. The Hold the
+   Diverter cases should distinguish an adequate hold from one that works
+   only with the fast belt.
+3. Complete Mixed Queue with overlapping detection and verify all nine
+   scenario starters and reference boards before the campaign preview.
 
 ## Release checks
 

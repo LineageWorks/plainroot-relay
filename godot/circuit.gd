@@ -1,6 +1,8 @@
 extends RefCounted
 ## The same fixed-step circuit powers manual play and scenario tests.
 
+const Gate = preload("res://gate.gd")
+
 const SIZE := Vector2i(7, 5)
 const TICK_MS := 20
 const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
@@ -19,9 +21,21 @@ const PART_PORTS := {
 	"diode": {Side.WEST: Port.POWER, Side.EAST: Port.POWER},
 	"comparator": {Side.WEST: Port.NUMBER, Side.EAST: Port.LOGIC},
 	"temperature-sensor": {Side.EAST: Port.NUMBER},
+	"open-button": {Side.EAST: Port.LOGIC},
+	"close-button": {Side.EAST: Port.LOGIC},
+	"open-limit": {Side.EAST: Port.LOGIC},
+	"closed-limit": {Side.EAST: Port.LOGIC},
+	"optical-sensor": {Side.EAST: Port.LOGIC},
+	"inhibit": {Side.WEST: Port.LOGIC, Side.NORTH: Port.LOGIC, Side.EAST: Port.LOGIC},
+	"latch": {Side.WEST: Port.LOGIC, Side.SOUTH: Port.LOGIC, Side.EAST: Port.LOGIC, Side.NORTH: Port.LOGIC},
+	"any-command": {Side.WEST: Port.LOGIC, Side.SOUTH: Port.LOGIC, Side.EAST: Port.LOGIC},
+	"gate-driver": {Side.NORTH: Port.LOGIC, Side.SOUTH: Port.LOGIC},
 }
 
 var board: Dictionary
+var machine: String
+var initial: Dictionary
+var gate := Gate.new()
 var inputs: Dictionary
 var tick := 0
 var fault := ""
@@ -32,8 +46,10 @@ var signals: Dictionary = {}
 var signal_domains: Dictionary = {}
 
 
-func _init(starting_board: Dictionary = {}) -> void:
+func _init(starting_board: Dictionary = {}, machine_id: String = "fan", setup: Dictionary = {}) -> void:
 	board = starting_board.duplicate()
+	machine = machine_id
+	initial = setup
 	reset()
 
 
@@ -56,6 +72,9 @@ static func ports(tile: Array, domain: int = -1) -> Array:
 func reset() -> void:
 	tick = 0
 	inputs = {"switch_closed": false, "temperature": 20, "reversed": false}
+	if machine == "gate":
+		inputs = {"open_button": false, "close_button": false, "obstacle": false}
+		gate.reset(initial)
 	fault = ""
 	fan_running = false
 	supply.clear()
@@ -67,21 +86,26 @@ func reset() -> void:
 func step() -> void:
 	tick += 1
 	evaluate()
+	if machine == "gate" and fault.is_empty():
+		gate.advance()
 
 
 func observations() -> Dictionary:
-	return {"fan_running": fan_running}
+	return gate.observations() if machine == "gate" else {"fan_running": fan_running}
 
 
 func evaluate() -> void:
-	var sources: Array[Vector2i] = _parts("battery")
-	var drives: Array[Vector2i] = _parts("motor") + _parts("motor-driver")
 	fan_running = false
 	fault = ""
 	supply.clear()
 	return_path.clear()
 	signals.clear()
 	signal_domains.clear()
+	if machine == "gate":
+		_evaluate_gate()
+		return
+	var sources: Array[Vector2i] = _parts("battery")
+	var drives: Array[Vector2i] = _parts("motor") + _parts("motor-driver")
 	if sources.size() != 1 or drives.size() != 1:
 		return
 
@@ -127,6 +151,74 @@ func _write_signal(pin: Vector3i, domain: int, value: Variant) -> void:
 			return
 		signals[terminal_id] = value
 		signal_domains[terminal_id] = domain
+
+
+func _evaluate_gate() -> void:
+	gate.command(false, false)
+	var source_values := {
+		"open-button": inputs.open_button, "close-button": inputs.close_button,
+		"optical-sensor": inputs.obstacle, "open-limit": gate.position == Gate.OPEN,
+		"closed-limit": gate.position == Gate.CLOSED,
+	}
+	for id in source_values:
+		for cell in _parts(id):
+			_write_signal(_pin(cell, Side.EAST), Port.LOGIC, source_values[id])
+
+	var sources := signals.duplicate()
+	var source_domains := signal_domains.duplicate()
+	var latches := _parts("latch")
+	_settle_gate_signals(sources, source_domains, latches, gate.latches)
+	if not fault.is_empty():
+		return
+
+	gate.pending_latches.clear()
+	for cell in latches:
+		gate.pending_latches[cell] = gate.next_latch(cell,
+			signals.get(_pin(cell, Side.WEST), false), signals.get(_pin(cell, Side.SOUTH), false))
+	if gate.pending_latches != gate.latches:
+		_settle_gate_signals(sources, source_domains, latches, gate.pending_latches)
+	if not fault.is_empty():
+		return
+
+	var drives := _parts("gate-driver")
+	if drives.size() == 1:
+		var drive := drives[0]
+		gate.command(signals.get(_pin(drive, Side.NORTH), false),
+			signals.get(_pin(drive, Side.SOUTH), false))
+
+
+func _settle_gate_signals(sources: Dictionary, source_domains: Dictionary,
+		latches: Array[Vector2i], latch_values: Dictionary) -> void:
+	if not fault.is_empty():
+		return
+	signals = sources.duplicate()
+	signal_domains = source_domains.duplicate()
+	for cell in latches:
+		var command: int = latch_values.get(cell, 0)
+		_write_signal(_pin(cell, Side.EAST), Port.LOGIC, command == -1)
+		_write_signal(_pin(cell, Side.NORTH), Port.LOGIC, command == 1)
+	if not fault.is_empty():
+		return
+
+	var steady_sources := signals.duplicate()
+	var steady_domains := signal_domains.duplicate()
+	var contacts := _parts("inhibit")
+	var mergers := _parts("any-command")
+	for iteration in board.size() + 1:
+		var previous := signals
+		signals = steady_sources.duplicate()
+		signal_domains = steady_domains.duplicate()
+		for cell in contacts:
+			var requested: bool = previous.get(_pin(cell, Side.WEST), false)
+			var inhibited: bool = previous.get(_pin(cell, Side.NORTH), false)
+			_write_signal(_pin(cell, Side.EAST), Port.LOGIC, requested and not inhibited)
+		for cell in mergers:
+			var requested: bool = previous.get(_pin(cell, Side.WEST), false)
+			var alternate: bool = previous.get(_pin(cell, Side.SOUTH), false)
+			_write_signal(_pin(cell, Side.EAST), Port.LOGIC, requested or alternate)
+		if not fault.is_empty() or previous == signals:
+			return
+	fault = "signal_conflict"
 
 
 func _parts(kind: String) -> Array[Vector2i]:

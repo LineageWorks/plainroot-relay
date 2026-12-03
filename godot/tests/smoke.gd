@@ -96,6 +96,8 @@ func _exercise() -> void:
 	workbench._reset_board()
 	_check(circuit.board == workbench.scenario.board, "board reset restores the scenario")
 	_exercise_fan_chapter(workbench)
+	_exercise_gate_chapter(workbench)
+	workbench._pick_scenario(1)
 	workbench.free()
 	var resumed := WORKBENCH.instantiate()
 	root.add_child(resumed)
@@ -155,6 +157,47 @@ func _exercise_fan_chapter(workbench: Control) -> void:
 	_check(workbench._optional_target_met(), "rotating only the diode meets the optional target")
 	workbench._pick_scenario(1)
 	_check(workbench.circuit.board[comparator] == ["comparator", 0], "returning restores edits")
+
+
+func _exercise_gate_chapter(workbench: Control) -> void:
+	_check(not workbench.picker.is_item_disabled(3), "fan chapter unlocks Gate Jog")
+	workbench._pick_scenario(3)
+	workbench._run_tests()
+	_check(not workbench._passed(workbench.test_results), "Gate Jog starter fails")
+	workbench._select(Vector2i(1, 1))
+	workbench._edit(["straight", 0])
+	workbench._select(Vector2i(1, 3))
+	workbench._edit(["straight", 0])
+	workbench._run_tests()
+	_check(not workbench.test_results[0].passed, "open circuit must stop at the open limit")
+	workbench._select(Vector2i(2, 0))
+	workbench._edit(["elbow", 3])
+	workbench._run_tests()
+	_check(workbench._passed(workbench.test_results), "Gate Jog passes both directions and interlock")
+	_check(workbench._optional_target_met(), "Gate Jog uses only the three missing traces")
+	workbench._set_input(true, "close_button")
+	workbench._step_once()
+	_check(workbench.position_bar.visible and workbench.position_bar.value == 49, "one step moves visible gate")
+	workbench._reset_simulation()
+	_check(workbench.position_bar.value == 50, "gate reset restores the starting position")
+
+	workbench._pick_scenario(4)
+	workbench._run_tests()
+	_check(not workbench.test_results[1].passed, "Clear Doorway starter closes while blocked")
+	workbench._select(Vector2i(4, 3))
+	workbench._edit(["inhibit", 0])
+	workbench._run_tests()
+	_check(workbench._passed(workbench.test_results), "Clear Doorway passes blocked, clear, and open cases")
+
+	workbench._pick_scenario(5)
+	workbench._run_tests()
+	_check(workbench.test_results[0].passed and not workbench.test_results[1].passed,
+		"Reopen starter closes normally but does not reopen")
+	workbench._select(Vector2i(4, 2))
+	workbench._rotate()
+	workbench._run_tests()
+	_check(workbench._passed(workbench.test_results), "Reopen also passes the obstruction case")
+	_check(workbench._optional_target_met(), "Reopen retains its request when the obstruction clears")
 
 
 func _check(result: bool, description: String) -> void:

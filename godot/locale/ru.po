@@ -216,3 +216,130 @@ msgstr "Следующий сценарий доступен в списке с�
 
 msgid "Campaign progress could not be saved."
 msgstr "Не удалось сохранить прогресс кампании."
+
+msgid "Gate Jog"
+msgstr "Пробный ход ворот"
+
+msgid "Move the gate in both directions and make it stop at each end."
+msgstr "Заставьте ворота двигаться в обе стороны и останавливаться в крайних положениях."
+
+msgid "Follow each button to the driver. Connect the open-limit sensor to the open-side contact."
+msgstr "Проследите путь от каждой кнопки к драйверу. Соедините датчик открытого положения с контактом открытия."
+
+msgid "Open to the limit"
+msgstr "Открыть до упора"
+
+msgid "Close to the limit"
+msgstr "Закрыть до упора"
+
+msgid "Both directions requested"
+msgstr "Запрошены оба направления"
+
+msgid "Clear Doorway"
+msgstr "Свободный проём"
+
+msgid "Close the gate when the doorway is clear. Ignore close requests while it is blocked."
+msgstr "Закрывайте ворота, когда проём свободен. Игнорируйте команду закрытия, пока проход заблокирован."
+
+msgid "Put a cut-off contact in the close path. Connect the optical sensor to its upper port."
+msgstr "Добавьте размыкающий контакт в цепь закрытия. Подключите оптический датчик к его верхнему выводу."
+
+msgid "Clear close"
+msgstr "Закрытие при свободном проёме"
+
+msgid "Blocked close"
+msgstr "Закрытие при препятствии"
+
+msgid "Open with obstruction"
+msgstr "Открытие при препятствии"
+
+msgid "Reopen"
+msgstr "Повторное открытие"
+
+msgid "Close the gate when clear. If an obstacle appears during closing, reopen the gate."
+msgstr "Закрывайте ворота при свободном проёме. Если при закрытии появится препятствие, снова откройте ворота."
+
+msgid "Observe the reopen signal at the relay. Follow it upward to the open-command combiner."
+msgstr "Наблюдайте сигнал повторного открытия на реле. Проследите его вверх до объединителя команд открытия."
+
+msgid "Obstacle during closure"
+msgstr "Препятствие во время закрытия"
+
+msgid "Obstacle clears before the gate opens"
+msgstr "Препятствие исчезает до полного открытия"
+
+msgid "Gate opening"
+msgstr "Степень открытия"
+
+msgid "Sliding gate"
+msgstr "Откатные ворота"
+
+msgid "The gate driver stops if it receives both directions at once."
+msgstr "Драйвер ворот останавливается, если получает команды в обе стороны одновременно."
+
+msgid "Hold open"
+msgstr "Удерживать кнопку открытия"
+
+msgid "Hold close"
+msgstr "Удерживать кнопку закрытия"
+
+msgid "Obstruction present"
+msgstr "Есть препятствие"
+
+#, python-format
+msgid "At %d ms: unexpected state %s."
+msgstr "В момент %d мс: неожиданное состояние «%s»."
+
+msgid "Both requests blocked"
+msgstr "Обе команды заблокированы"
+
+msgid "Closing"
+msgstr "Закрывается"
+
+msgid "Opening"
+msgstr "Открывается"
+
+msgid "Gate stopped"
+msgstr "Ворота остановлены"
+
+msgid "At open limit"
+msgstr "В открытом крайнем положении"
+
+msgid "Away from open limit"
+msgstr "Вне открытого крайнего положения"
+
+msgid "At closed limit"
+msgstr "В закрытом крайнем положении"
+
+msgid "Away from closed limit"
+msgstr "Вне закрытого крайнего положения"
+
+msgid "Directions available"
+msgstr "Оба направления доступны"
+
+msgid "Open command"
+msgstr "Команда открытия"
+
+msgid "Close command"
+msgstr "Команда закрытия"
+
+msgid "Open-limit sensor"
+msgstr "Датчик открытого положения"
+
+msgid "Closed-limit sensor"
+msgstr "Датчик закрытого положения"
+
+msgid "Optical sensor"
+msgstr "Оптический датчик"
+
+msgid "Cut-off contact"
+msgstr "Размыкающий контакт"
+
+msgid "Reopen relay"
+msgstr "Реле повторного открытия"
+
+msgid "Open-command combiner"
+msgstr "Объединитель команд открытия"
+
+msgid "Gate driver"
+msgstr "Драйвер ворот"

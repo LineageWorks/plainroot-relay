@@ -3,15 +3,17 @@ extends RefCounted
 const Circuit = preload("res://circuit.gd")
 
 
-static func run(board: Dictionary, cases: Array) -> Array[Dictionary]:
+static func run(board: Dictionary, cases: Array, scenario: Dictionary = {}) -> Array[Dictionary]:
 	var results: Array[Dictionary] = []
 	for test: Dictionary in cases:
-		results.append(_run_case(board, test))
+		results.append(_run_case(board, test, scenario))
 	return results
 
 
-static func _run_case(board: Dictionary, test: Dictionary) -> Dictionary:
-	var trial := Circuit.new(board)
+static func _run_case(board: Dictionary, test: Dictionary, scenario: Dictionary) -> Dictionary:
+	var initial: Dictionary = scenario.get("initial", {}).duplicate()
+	initial.merge(test.get("initial", {}), true)
+	var trial := Circuit.new(board, scenario.get("machine", "fan"), initial)
 	trial.inputs.merge(test.inputs, true)
 	var result := {"name": test.name, "time_ms": 0, "passed": true, "fault": "",
 		"signal": "", "expected": null, "actual": null}
@@ -37,7 +39,7 @@ static func _run_case(board: Dictionary, test: Dictionary) -> Dictionary:
 						return _fail(result, check, time_ms, check.value, actual)
 				"never":
 					if time_ms >= check.from_ms and time_ms <= check.to_ms and actual == check.value:
-						return _fail(result, check, time_ms, not check.value, actual)
+						return _fail(result, check, time_ms, check.value, actual)
 				"reaches":
 					if time_ms >= check.get("from_ms", 0) and time_ms <= check.to_ms:
 						if actual == check.value:
@@ -50,5 +52,5 @@ static func _run_case(board: Dictionary, test: Dictionary) -> Dictionary:
 static func _fail(result: Dictionary, check: Dictionary, time_ms: int,
 		expected: Variant, actual: Variant) -> Dictionary:
 	result.merge({"passed": false, "time_ms": time_ms, "signal": check.signal,
-		"expected": expected, "actual": actual}, true)
+		"expected": expected, "actual": actual, "kind": check.kind}, true)
 	return result

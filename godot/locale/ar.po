@@ -216,3 +216,130 @@ msgstr "السيناريو التالي متاح في قائمة السينار�
 
 msgid "Campaign progress could not be saved."
 msgstr "تعذّر حفظ التقدّم في الحملة."
+
+msgid "Gate Jog"
+msgstr "تحريك البوابة يدويًا"
+
+msgid "Move the gate in both directions and make it stop at each end."
+msgstr "حرّك البوابة في الاتجاهين واجعلها تتوقف عند كل طرف."
+
+msgid "Follow each button to the driver. Connect the open-limit sensor to the open-side contact."
+msgstr "تتبّع مسار كل زر إلى المشغّل. صِل مستشعر حد الفتح بملامس الفتح."
+
+msgid "Open to the limit"
+msgstr "الفتح حتى الحد"
+
+msgid "Close to the limit"
+msgstr "الإغلاق حتى الحد"
+
+msgid "Both directions requested"
+msgstr "طُلب الاتجاهان معًا"
+
+msgid "Clear Doorway"
+msgstr "مدخل خالٍ"
+
+msgid "Close the gate when the doorway is clear. Ignore close requests while it is blocked."
+msgstr "أغلق البوابة عندما يكون المدخل خاليًا. تجاهل أوامر الإغلاق ما دام المدخل مسدودًا."
+
+msgid "Put a cut-off contact in the close path. Connect the optical sensor to its upper port."
+msgstr "ضع ملامس قطع في مسار الإغلاق. صِل المستشعر البصري بمنفذه العلوي."
+
+msgid "Clear close"
+msgstr "إغلاق والمدخل خالٍ"
+
+msgid "Blocked close"
+msgstr "إغلاق والمدخل مسدود"
+
+msgid "Open with obstruction"
+msgstr "فتح مع وجود عائق"
+
+msgid "Reopen"
+msgstr "إعادة الفتح"
+
+msgid "Close the gate when clear. If an obstacle appears during closing, reopen the gate."
+msgstr "أغلق البوابة عندما يكون المدخل خاليًا. إذا ظهر عائق أثناء الإغلاق، فأعد فتحها."
+
+msgid "Observe the reopen signal at the relay. Follow it upward to the open-command combiner."
+msgstr "راقب إشارة إعادة الفتح عند المرحّل. تتبّعها صعودًا إلى جامع أوامر الفتح."
+
+msgid "Obstacle during closure"
+msgstr "عائق أثناء الإغلاق"
+
+msgid "Obstacle clears before the gate opens"
+msgstr "يزول العائق قبل اكتمال فتح البوابة"
+
+msgid "Gate opening"
+msgstr "نسبة فتح البوابة"
+
+msgid "Sliding gate"
+msgstr "بوابة منزلقة"
+
+msgid "The gate driver stops if it receives both directions at once."
+msgstr "يتوقف مشغّل البوابة إذا تلقّى أمرَي الاتجاه في آنٍ واحد."
+
+msgid "Hold open"
+msgstr "الاستمرار في أمر الفتح"
+
+msgid "Hold close"
+msgstr "الاستمرار في أمر الإغلاق"
+
+msgid "Obstruction present"
+msgstr "يوجد عائق"
+
+#, python-format
+msgid "At %d ms: unexpected state %s."
+msgstr "عند %d مللي ثانية: حالة غير متوقعة «%s»."
+
+msgid "Both requests blocked"
+msgstr "حُظر الأمران"
+
+msgid "Closing"
+msgstr "تُغلق"
+
+msgid "Opening"
+msgstr "تُفتح"
+
+msgid "Gate stopped"
+msgstr "البوابة متوقفة"
+
+msgid "At open limit"
+msgstr "عند حد الفتح"
+
+msgid "Away from open limit"
+msgstr "بعيدًا عن حد الفتح"
+
+msgid "At closed limit"
+msgstr "عند حد الإغلاق"
+
+msgid "Away from closed limit"
+msgstr "بعيدًا عن حد الإغلاق"
+
+msgid "Directions available"
+msgstr "الاتجاهان متاحان"
+
+msgid "Open command"
+msgstr "أمر الفتح"
+
+msgid "Close command"
+msgstr "أمر الإغلاق"
+
+msgid "Open-limit sensor"
+msgstr "مستشعر حد الفتح"
+
+msgid "Closed-limit sensor"
+msgstr "مستشعر حد الإغلاق"
+
+msgid "Optical sensor"
+msgstr "مستشعر بصري"
+
+msgid "Cut-off contact"
+msgstr "ملامس قطع"
+
+msgid "Reopen relay"
+msgstr "مرحّل إعادة الفتح"
+
+msgid "Open-command combiner"
+msgstr "جامع أوامر الفتح"
+
+msgid "Gate driver"
+msgstr "مشغّل البوابة"

@@ -216,3 +216,130 @@ msgstr "התרחיש הבא זמין ברשימת התרחישים."
 
 msgid "Campaign progress could not be saved."
 msgstr "לא ניתן היה לשמור את ההתקדמות במערכה."
+
+msgid "Gate Jog"
+msgstr "הנעה ידנית של השער"
+
+msgid "Move the gate in both directions and make it stop at each end."
+msgstr "הניעו את השער לשני הכיוונים ועצרו אותו בכל קצה."
+
+msgid "Follow each button to the driver. Connect the open-limit sensor to the open-side contact."
+msgstr "עקבו אחר הנתיב מכל כפתור אל הבקר. חברו את חיישן גבול הפתיחה למגע הפתיחה."
+
+msgid "Open to the limit"
+msgstr "פתיחה עד הקצה"
+
+msgid "Close to the limit"
+msgstr "סגירה עד הקצה"
+
+msgid "Both directions requested"
+msgstr "התקבלו בקשות לשני הכיוונים"
+
+msgid "Clear Doorway"
+msgstr "פתח פנוי"
+
+msgid "Close the gate when the doorway is clear. Ignore close requests while it is blocked."
+msgstr "סגרו את השער כשהפתח פנוי. התעלמו מבקשות סגירה כל עוד יש מכשול."
+
+msgid "Put a cut-off contact in the close path. Connect the optical sensor to its upper port."
+msgstr "הוסיפו מגע ניתוק לנתיב הסגירה. חברו את החיישן האופטי לכניסה העליונה שלו."
+
+msgid "Clear close"
+msgstr "סגירה כשהפתח פנוי"
+
+msgid "Blocked close"
+msgstr "בקשת סגירה עם מכשול"
+
+msgid "Open with obstruction"
+msgstr "פתיחה בנוכחות מכשול"
+
+msgid "Reopen"
+msgstr "פתיחה מחדש"
+
+msgid "Close the gate when clear. If an obstacle appears during closing, reopen the gate."
+msgstr "סגרו את השער כשהפתח פנוי. אם מופיע מכשול בזמן הסגירה, פתחו את השער מחדש."
+
+msgid "Observe the reopen signal at the relay. Follow it upward to the open-command combiner."
+msgstr "בדקו את אות הפתיחה מחדש בממסר. עקבו אחריו כלפי מעלה עד רכיב איחוד פקודות הפתיחה."
+
+msgid "Obstacle during closure"
+msgstr "מכשול בזמן הסגירה"
+
+msgid "Obstacle clears before the gate opens"
+msgstr "המכשול נעלם לפני שהשער נפתח לגמרי"
+
+msgid "Gate opening"
+msgstr "מידת פתיחת השער"
+
+msgid "Sliding gate"
+msgstr "שער הזזה"
+
+msgid "The gate driver stops if it receives both directions at once."
+msgstr "בקר השער עוצר כשהוא מקבל בקשות לשני הכיוונים בו־זמנית."
+
+msgid "Hold open"
+msgstr "החזקת פקודת פתיחה"
+
+msgid "Hold close"
+msgstr "החזקת פקודת סגירה"
+
+msgid "Obstruction present"
+msgstr "יש מכשול"
+
+#, python-format
+msgid "At %d ms: unexpected state %s."
+msgstr "לאחר %d אלפיות שנייה: מצב לא צפוי ״%s״."
+
+msgid "Both requests blocked"
+msgstr "שתי הבקשות נחסמו"
+
+msgid "Closing"
+msgstr "נסגר"
+
+msgid "Opening"
+msgstr "נפתח"
+
+msgid "Gate stopped"
+msgstr "השער עצור"
+
+msgid "At open limit"
+msgstr "בגבול הפתיחה"
+
+msgid "Away from open limit"
+msgstr "מחוץ לגבול הפתיחה"
+
+msgid "At closed limit"
+msgstr "בגבול הסגירה"
+
+msgid "Away from closed limit"
+msgstr "מחוץ לגבול הסגירה"
+
+msgid "Directions available"
+msgstr "הכיוונים זמינים"
+
+msgid "Open command"
+msgstr "פקודת פתיחה"
+
+msgid "Close command"
+msgstr "פקודת סגירה"
+
+msgid "Open-limit sensor"
+msgstr "חיישן גבול פתיחה"
+
+msgid "Closed-limit sensor"
+msgstr "חיישן גבול סגירה"
+
+msgid "Optical sensor"
+msgstr "חיישן אופטי"
+
+msgid "Cut-off contact"
+msgstr "מגע ניתוק"
+
+msgid "Reopen relay"
+msgstr "ממסר פתיחה מחדש"
+
+msgid "Open-command combiner"
+msgstr "מאחד פקודות פתיחה"
+
+msgid "Gate driver"
+msgstr "בקר השער"

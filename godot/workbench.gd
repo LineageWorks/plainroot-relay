@@ -13,7 +13,7 @@ var preferences := PlainrootGamePreferences.new()
 var tokens: Dictionary
 var portal_dark := true
 
-var scenarios := Catalog.fan_chapter()
+var scenarios := Catalog.campaign()
 var scenario: Dictionary
 var scenario_index := 0
 var progress: Dictionary
@@ -34,12 +34,15 @@ var test_results: Array[Dictionary] = []
 var columns: BoxContainer
 var fan: TextureRect
 var fan_label: Label
+var machine_name: Label
+var machine_note: Label
+var position_bar: ProgressBar
 var selection_label: Label
 var input_panel: VBoxContainer
 var goal_label: Label
 var hint_label: Label
 var tray: HFlowContainer
-var input_control: Control
+var input_controls: Dictionary = {}
 var run_button: Button
 var rotate_button: Button
 var undo_button: Button
@@ -202,13 +205,16 @@ func _set_neighbor(button: Button, cell: Vector2i, side: Side) -> void:
 
 
 func _build_machine_panel(panel: VBoxContainer) -> void:
-	_label(panel, tr("Cooling fan"), 23)
+	machine_name = _label(panel, "", 23)
 	fan = TextureRect.new()
 	fan.custom_minimum_size = Vector2(260, 146)
 	fan.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fan.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	panel.add_child(fan)
 	fan_label = _wrapped(panel, "")
+	position_bar = ProgressBar.new()
+	position_bar.accessibility_name = tr("Gate opening")
+	panel.add_child(position_bar)
 	input_panel = _stack(panel, 4)
 
 	var playback := HFlowContainer.new()
@@ -219,7 +225,7 @@ func _build_machine_panel(panel: VBoxContainer) -> void:
 	var verify := _button(panel, tr("Run tests"), _run_tests)
 	verify.theme_type_variation = &"FilledButton"
 	results_label = _wrapped(panel, "")
-	_wrapped(panel, tr("A motor needs a complete path to both battery terminals."))
+	machine_note = _wrapped(panel, "")
 
 
 func _refresh_scenario_picker() -> void:
@@ -252,7 +258,8 @@ func _load_scenario(index: int) -> void:
 	scenario = scenarios[index]
 	scenario_index = index
 	progress_error = false
-	circuit = Circuit.new(saved_boards.get(scenario.id, scenario.board))
+	circuit = Circuit.new(saved_boards.get(scenario.id, scenario.board),
+		scenario.get("machine", "fan"), scenario.get("initial", {}))
 	running = false
 	history.clear()
 	test_results.clear()
@@ -266,7 +273,18 @@ func _load_scenario(index: int) -> void:
 		palette.append(_button(tray, _part_name(id), _edit.bind([id, 0])))
 	palette.append(_button(tray, tr("Clear tile"), _edit.bind([])))
 	_clear_children(input_panel)
-	if scenario.input == "temperature":
+	input_controls.clear()
+	var is_gate := circuit.machine == "gate"
+	machine_name.text = tr("Sliding gate") if is_gate else tr("Cooling fan")
+	machine_note.text = (tr("The gate driver stops if it receives both directions at once.") if is_gate
+		else tr("A motor needs a complete path to both battery terminals."))
+	position_bar.visible = is_gate
+	if is_gate:
+		_input_toggle("open_button", tr("Hold open"))
+		_input_toggle("close_button", tr("Hold close"))
+		if scenario.get("obstruction", false):
+			_input_toggle("obstacle", tr("Obstruction present"))
+	elif scenario.input == "temperature":
 		var row := HBoxContainer.new()
 		input_panel.add_child(row)
 		var caption := _label(row, tr("Workshop temperature"), 16)
@@ -278,16 +296,21 @@ func _load_scenario(index: int) -> void:
 		temperature.get_line_edit().accessibility_name = caption.text
 		temperature.value_changed.connect(_set_input.bind("temperature"))
 		row.add_child(temperature)
-		input_control = temperature
+		input_controls["temperature"] = temperature
 	else:
-		var toggle := CheckButton.new()
-		toggle.text = tr("Reverse battery") if scenario.input == "reversed" else tr("Close switch")
-		toggle.toggled.connect(_set_input.bind(scenario.input))
-		input_panel.add_child(toggle)
-		input_control = toggle
+		_input_toggle(scenario.input,
+			tr("Reverse battery") if scenario.input == "reversed" else tr("Close switch"))
 	_update_results()
 	if not tokens.is_empty():
 		_refresh()
+
+
+func _input_toggle(id: String, label: String) -> void:
+	var toggle := CheckButton.new()
+	toggle.text = label
+	toggle.toggled.connect(_set_input.bind(id))
+	input_panel.add_child(toggle)
+	input_controls[id] = toggle
 
 
 func _clear_children(parent: Node) -> void:
@@ -298,10 +321,10 @@ func _clear_children(parent: Node) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if running:
-		var fan_before := circuit.fan_running
+		var before := circuit.observations()
 		var fault_before := circuit.fault
 		circuit.step()
-		if fan_before != circuit.fan_running or fault_before != circuit.fault:
+		if before != circuit.observations() or fault_before != circuit.fault:
 			_refresh()
 
 
@@ -383,15 +406,17 @@ func _step_once() -> void:
 func _reset_simulation() -> void:
 	running = false
 	circuit.reset()
-	if input_control is SpinBox:
-		input_control.set_value_no_signal(circuit.inputs.temperature)
-	else:
-		input_control.set_pressed_no_signal(false)
+	for id in input_controls:
+		var control: Control = input_controls[id]
+		if control is SpinBox:
+			control.set_value_no_signal(circuit.inputs[id])
+		else:
+			control.set_pressed_no_signal(circuit.inputs[id])
 	_refresh()
 
 
 func _run_tests() -> void:
-	test_results = CaseRunner.run(circuit.board, scenario.cases)
+	test_results = CaseRunner.run(circuit.board, scenario.cases, scenario)
 	if _passed(test_results):
 		_save_progress(true)
 	_update_results()
@@ -407,8 +432,12 @@ func _update_results() -> void:
 		if result.fault != "":
 			lines.append(tr("At %d ms: %s.") % [result.time_ms, _fault_name(result.fault)])
 		elif not result.passed:
-			lines.append(tr("At %d ms: expected %s, got %s.") %
-				[result.time_ms, _fan_state(result.expected), _fan_state(result.actual)])
+			var actual := _observation_text(result.signal, result.actual)
+			if result.kind == "never":
+				lines.append(tr("At %d ms: unexpected state %s.") % [result.time_ms, actual])
+			else:
+				lines.append(tr("At %d ms: expected %s, got %s.") %
+					[result.time_ms, _observation_text(result.signal, result.expected), actual])
 	if _passed(test_results):
 		lines.append(tr("Scenario complete"))
 		if _optional_target_met():
@@ -431,7 +460,12 @@ func _passed(results: Array[Dictionary]) -> bool:
 
 func _optional_target_met() -> bool:
 	if scenario.has("optional_cases"):
-		return _passed(CaseRunner.run(circuit.board, scenario.optional_cases))
+		return _passed(CaseRunner.run(circuit.board, scenario.optional_cases, scenario))
+	if scenario.has("optional_edits"):
+		for cell in circuit.board:
+			if cell not in scenario.optional_edits and circuit.board[cell] != scenario.board.get(cell):
+				return false
+		return true
 	if not scenario.has("optional_repair") or circuit.board.size() != scenario.board.size():
 		return false
 	for cell in scenario.board:
@@ -457,8 +491,19 @@ func _refresh() -> void:
 			index < scenario.parts.size() and not _part_available(scenario.parts[index]))
 	rotate_button.disabled = selected in scenario.locked or id == ""
 	undo_button.disabled = history.is_empty()
-	fan.texture = _texture("fan-on" if circuit.fan_running else "fan-off")
-	fan_label.text = _fault_name(circuit.fault) if circuit.fault != "" else _fan_state(circuit.fan_running)
+	var state := ""
+	if circuit.machine == "gate":
+		var position: int = circuit.gate.position
+		var asset := "gate-open" if position == 100 else ("gate-closed" if position == 0 else "gate-mid")
+		fan.texture = _texture(asset)
+		position_bar.value = position
+		state = _observation_text("drive_direction", circuit.gate.direction)
+		if circuit.gate.interlocked:
+			state = tr("Both requests blocked")
+	else:
+		fan.texture = _texture("fan-on" if circuit.fan_running else "fan-off")
+		state = _fan_state(circuit.fan_running)
+	fan_label.text = _fault_name(circuit.fault) if circuit.fault != "" else state
 	fan_label.add_theme_color_override("font_color",
 		tokens.error if circuit.fault != "" else tokens.on_surface)
 	run_button.text = tr("Pause") if running else tr("Run")
@@ -469,14 +514,19 @@ func _render_cell(cell: Vector2i) -> void:
 	var id: String = tile[0] if not tile.is_empty() else ""
 	var live := false
 	for side: int in Circuit.ports(tile):
-		if circuit.supply.has(Circuit.terminal(cell, side)) or circuit.signals.has(Circuit.terminal(cell, side)):
+		if _energized(Circuit.terminal(cell, side)):
 			live = true
 			break
 	var asset := "board-cell"
 	if Circuit.TRACE_PORTS.has(id):
 		asset = "trace-%s-%s" % [id, "live" if live else "idle"]
 	elif id != "":
-		asset = "part-" + id
+		var part_art := {
+			"open-button": "switch", "close-button": "switch", "open-limit": "limit-switch",
+			"closed-limit": "limit-switch", "inhibit": "relay", "latch": "relay",
+			"any-command": "comparator", "gate-driver": "motor-driver",
+		}
+		asset = "part-" + part_art.get(id, id)
 	var sprite: TextureRect = sprites[cell]
 	sprite.texture = _texture(asset)
 	sprite.rotation = float(tile[1]) * PI / 2.0 if not tile.is_empty() else 0.0
@@ -489,7 +539,7 @@ func _render_cell(cell: Vector2i) -> void:
 		var pad: ColorRect = pads[side]
 		pad.visible = side in ports
 		var pin := Circuit.terminal(cell, side)
-		pad.color = tokens.primary if circuit.supply.has(pin) or circuit.signals.has(pin) else tokens.outline
+		pad.color = tokens.primary if _energized(pin) else tokens.outline
 	var button: Button = cells[cell]
 	var tooltip := _part_name(id)
 	if live:
@@ -497,6 +547,12 @@ func _render_cell(cell: Vector2i) -> void:
 	button.tooltip_text = tooltip
 	button.accessibility_name = tr("Row %d, column %d: %s") % [cell.y + 1, cell.x + 1, tooltip]
 	button.theme_type_variation = &"SelectedCircuitTile" if cell == selected else &"CircuitTile"
+
+
+func _energized(pin: Vector3i) -> bool:
+	var signal_value: Variant = circuit.signals.get(pin)
+	return circuit.supply.has(pin) or (signal_value != null and
+		(typeof(signal_value) != TYPE_BOOL or signal_value == true))
 
 
 func _part_available(id: String) -> bool:
@@ -582,10 +638,39 @@ func _part_name(id: String) -> String:
 		"temperature-sensor": return tr("Temperature sensor")
 		"comparator": return tr("Comparator")
 		"diode": return tr("Diode")
+		"open-button": return tr("Open command")
+		"close-button": return tr("Close command")
+		"open-limit": return tr("Open-limit sensor")
+		"closed-limit": return tr("Closed-limit sensor")
+		"optical-sensor": return tr("Optical sensor")
+		"inhibit": return tr("Cut-off contact")
+		"latch": return tr("Reopen relay")
+		"any-command": return tr("Open-command combiner")
+		"gate-driver": return tr("Gate driver")
 		"straight": return tr("Straight trace")
 		"elbow": return tr("Elbow trace")
 		"junction": return tr("Junction")
 		_: return tr("Empty tile")
+
+
+func _observation_text(signal_id: String, value: Variant) -> String:
+	match signal_id:
+		"fan_running":
+			return _fan_state(value)
+		"drive_direction":
+			if value < 0:
+				return tr("Closing")
+			if value > 0:
+				return tr("Opening")
+			return tr("Gate stopped")
+		"open_limit":
+			return tr("At open limit") if value else tr("Away from open limit")
+		"closed_limit":
+			return tr("At closed limit") if value else tr("Away from closed limit")
+		"interlocked":
+			return tr("Both requests blocked") if value else tr("Directions available")
+		_:
+			return str(value)
 
 
 func _fan_state(on: bool) -> String:
