@@ -37,6 +37,10 @@ var fan_label: Label
 var machine_name: Label
 var machine_note: Label
 var position_bar: ProgressBar
+var timer_editor: HBoxContainer
+var timer_duration: SpinBox
+var parcels_on_preview: Dictionary = {}
+var parcel_queue: Array[String] = []
 var selection_label: Label
 var input_panel: VBoxContainer
 var goal_label: Label
@@ -141,6 +145,17 @@ func _build_board_panel(panel: VBoxContainer) -> void:
 		_set_neighbor(button, cell + Vector2i.DOWN, SIDE_BOTTOM)
 
 	selection_label = _wrapped(panel, "")
+	timer_editor = HBoxContainer.new()
+	panel.add_child(timer_editor)
+	var timer_caption := _label(timer_editor, tr("Hold duration (ms)"), 16)
+	timer_caption.size_flags_horizontal = SIZE_EXPAND_FILL
+	timer_duration = SpinBox.new()
+	timer_duration.min_value = Circuit.TICK_MS
+	timer_duration.max_value = 600
+	timer_duration.step = Circuit.TICK_MS
+	timer_duration.get_line_edit().accessibility_name = timer_caption.text
+	timer_duration.value_changed.connect(_set_hold_duration)
+	timer_editor.add_child(timer_duration)
 	tray = HFlowContainer.new()
 	panel.add_child(tray)
 	var edits := HFlowContainer.new()
@@ -211,6 +226,7 @@ func _build_machine_panel(panel: VBoxContainer) -> void:
 	fan.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fan.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	panel.add_child(fan)
+	fan.resized.connect(_render_parcels)
 	fan_label = _wrapped(panel, "")
 	position_bar = ProgressBar.new()
 	position_bar.accessibility_name = tr("Gate opening")
@@ -263,6 +279,7 @@ func _load_scenario(index: int) -> void:
 	running = false
 	history.clear()
 	test_results.clear()
+	parcel_queue.clear()
 	goal_label.text = tr(scenario.goal)
 	hint_label.text = tr(scenario.hint)
 	hint_label.hide()
@@ -270,21 +287,33 @@ func _load_scenario(index: int) -> void:
 	_clear_children(tray)
 	palette.clear()
 	for id: String in scenario.parts:
-		palette.append(_button(tray, _part_name(id), _edit.bind([id, 0])))
+		var tile := [id, 0, 120] if id == "hold-timer" else [id, 0]
+		palette.append(_button(tray, _part_name(id), _edit.bind(tile)))
 	palette.append(_button(tray, tr("Clear tile"), _edit.bind([])))
 	_clear_children(input_panel)
 	input_controls.clear()
 	var is_gate := circuit.machine == "gate"
-	machine_name.text = tr("Sliding gate") if is_gate else tr("Cooling fan")
-	machine_note.text = (tr("The gate driver stops if it receives both directions at once.") if is_gate
-		else tr("A motor needs a complete path to both battery terminals."))
+	var is_sorter := circuit.machine == "sorter"
 	position_bar.visible = is_gate
 	if is_gate:
+		machine_name.text = tr("Sliding gate")
+		machine_note.text = tr("The gate driver stops if it receives both directions at once.")
 		_input_toggle("open_button", tr("Hold open"))
 		_input_toggle("close_button", tr("Hold close"))
 		if scenario.get("obstruction", false):
 			_input_toggle("obstacle", tr("Obstruction present"))
-	elif scenario.input == "temperature":
+	elif is_sorter:
+		machine_name.text = tr("Parcel sorter")
+		machine_note.text = tr("The belt advances on each step. The center position sends parcels to the lower chute.")
+		var feed := HFlowContainer.new()
+		input_panel.add_child(feed)
+		_button(feed, tr("Feed parcel A"), _queue_parcel.bind("A"))
+		_button(feed, tr("Feed parcel B"), _queue_parcel.bind("B"))
+		_input_toggle("fast_belt", tr("Fast belt"))
+	else:
+		machine_name.text = tr("Cooling fan")
+		machine_note.text = tr("A motor needs a complete path to both battery terminals.")
+	if not is_gate and not is_sorter and scenario.input == "temperature":
 		var row := HBoxContainer.new()
 		input_panel.add_child(row)
 		var caption := _label(row, tr("Workshop temperature"), 16)
@@ -297,7 +326,7 @@ func _load_scenario(index: int) -> void:
 		temperature.value_changed.connect(_set_input.bind("temperature"))
 		row.add_child(temperature)
 		input_controls["temperature"] = temperature
-	else:
+	elif not is_gate and not is_sorter:
 		_input_toggle(scenario.input,
 			tr("Reverse battery") if scenario.input == "reversed" else tr("Close switch"))
 	_update_results()
@@ -323,8 +352,8 @@ func _physics_process(_delta: float) -> void:
 	if running:
 		var before := circuit.observations()
 		var fault_before := circuit.fault
-		circuit.step()
-		if before != circuit.observations() or fault_before != circuit.fault:
+		_step_circuit()
+		if before != circuit.observations() or fault_before != circuit.fault or circuit.machine == "sorter":
 			_refresh()
 
 
@@ -347,7 +376,9 @@ func _select(cell: Vector2i) -> void:
 func _rotate() -> void:
 	var tile: Array = circuit.board.get(selected, [])
 	if selected not in scenario.locked and not tile.is_empty():
-		_edit([tile[0], (int(tile[1]) + 1) % 4])
+		var rotated := tile.duplicate()
+		rotated[1] = (int(tile[1]) + 1) % 4
+		_edit(rotated)
 
 
 func _edit(tile: Array) -> void:
@@ -383,8 +414,27 @@ func _board_changed() -> void:
 	_refresh()
 
 
+func _set_hold_duration(value: float) -> void:
+	var tile: Array = circuit.board.get(selected, [])
+	if not tile.is_empty() and tile[0] == "hold-timer":
+		_edit([tile[0], tile[1], int(value)])
+
+
+func _queue_parcel(kind: String) -> void:
+	parcel_queue.append(kind)
+
+
+func _step_circuit() -> void:
+	if circuit.machine == "sorter" and circuit.inputs.feed == "" and not parcel_queue.is_empty():
+		circuit.inputs.feed = parcel_queue.pop_front()
+	circuit.step()
+
+
 func _set_input(value: Variant, id: String) -> void:
-	circuit.inputs[id] = value
+	if id == "fast_belt":
+		circuit.inputs.belt_speed = 2 if value else 1
+	else:
+		circuit.inputs[id] = value
 	if running:
 		circuit.evaluate()
 	_refresh()
@@ -399,19 +449,20 @@ func _toggle_run() -> void:
 
 func _step_once() -> void:
 	running = false
-	circuit.step()
+	_step_circuit()
 	_refresh()
 
 
 func _reset_simulation() -> void:
 	running = false
 	circuit.reset()
+	parcel_queue.clear()
 	for id in input_controls:
 		var control: Control = input_controls[id]
 		if control is SpinBox:
 			control.set_value_no_signal(circuit.inputs[id])
 		else:
-			control.set_pressed_no_signal(circuit.inputs[id])
+			control.set_pressed_no_signal(circuit.inputs.belt_speed == 2 if id == "fast_belt" else circuit.inputs[id])
 	_refresh()
 
 
@@ -461,9 +512,14 @@ func _passed(results: Array[Dictionary]) -> bool:
 func _optional_target_met() -> bool:
 	if scenario.has("optional_cases"):
 		return _passed(CaseRunner.run(circuit.board, scenario.optional_cases, scenario))
+	if scenario.has("optional_max_hold"):
+		for tile: Array in circuit.board.values():
+			if tile[0] == "hold-timer":
+				return int(tile[2]) <= int(scenario.optional_max_hold)
+		return false
 	if scenario.has("optional_edits"):
-		for cell in circuit.board:
-			if cell not in scenario.optional_edits and circuit.board[cell] != scenario.board.get(cell):
+		for cell in circuit.board.keys() + scenario.board.keys():
+			if cell not in scenario.optional_edits and circuit.board.get(cell) != scenario.board.get(cell):
 				return false
 		return true
 	if not scenario.has("optional_repair") or circuit.board.size() != scenario.board.size():
@@ -491,6 +547,10 @@ func _refresh() -> void:
 			index < scenario.parts.size() and not _part_available(scenario.parts[index]))
 	rotate_button.disabled = selected in scenario.locked or id == ""
 	undo_button.disabled = history.is_empty()
+	timer_editor.visible = id == "hold-timer"
+	if timer_editor.visible:
+		timer_duration.editable = selected not in scenario.locked
+		timer_duration.set_value_no_signal(circuit.board[selected][2])
 	var state := ""
 	if circuit.machine == "gate":
 		var position: int = circuit.gate.position
@@ -500,6 +560,11 @@ func _refresh() -> void:
 		state = _observation_text("drive_direction", circuit.gate.direction)
 		if circuit.gate.interlocked:
 			state = tr("Both requests blocked")
+	elif circuit.machine == "sorter":
+		fan.texture = _texture("sorter-left" if circuit.sorter.held else "sorter-center")
+		state = tr("Upper chute selected") if circuit.sorter.held else tr("Diverter centered")
+		if not circuit.sorter.exits.is_empty():
+			state += "\n" + _observation_text("exits", circuit.sorter.exits)
 	else:
 		fan.texture = _texture("fan-on" if circuit.fan_running else "fan-off")
 		state = _fan_state(circuit.fan_running)
@@ -507,6 +572,33 @@ func _refresh() -> void:
 	fan_label.add_theme_color_override("font_color",
 		tokens.error if circuit.fault != "" else tokens.on_surface)
 	run_button.text = tr("Pause") if running else tr("Run")
+	_render_parcels()
+
+
+func _render_parcels() -> void:
+	if circuit == null or tokens.is_empty():
+		return
+	var active_ids := {}
+	if circuit.machine == "sorter":
+		var image_width := minf(fan.size.x, fan.size.y * 2.0)
+		var image_scale := image_width / 320.0
+		var origin := (fan.size - Vector2(image_width, image_width * 0.5)) * 0.5
+		for item: Dictionary in circuit.sorter.parcels:
+			active_ids[item.id] = true
+			if not parcels_on_preview.has(item.id):
+				var sprite := TextureRect.new()
+				sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				sprite.mouse_filter = MOUSE_FILTER_IGNORE
+				fan.add_child(sprite)
+				parcels_on_preview[item.id] = sprite
+			var parcel: TextureRect = parcels_on_preview[item.id]
+			parcel.texture = _texture("parcel-a" if item.parcel == "A" else "parcel-b")
+			parcel.size = Vector2(26, 26) * image_scale
+			parcel.position = origin + Vector2(27 + int(item.position) * 11, 86) * image_scale - parcel.size * 0.5
+	for id in parcels_on_preview.keys():
+		if not active_ids.has(id):
+			parcels_on_preview[id].queue_free()
+			parcels_on_preview.erase(id)
 
 
 func _render_cell(cell: Vector2i) -> void:
@@ -525,6 +617,8 @@ func _render_cell(cell: Vector2i) -> void:
 			"open-button": "switch", "close-button": "switch", "open-limit": "limit-switch",
 			"closed-limit": "limit-switch", "inhibit": "relay", "latch": "relay",
 			"any-command": "comparator", "gate-driver": "motor-driver",
+			"marker-sensor": "optical-sensor", "arrival-sensor": "optical-sensor",
+			"hold-timer": "capacitor", "sorter-driver": "solenoid",
 		}
 		asset = "part-" + part_art.get(id, id)
 	var sprite: TextureRect = sprites[cell]
@@ -647,6 +741,10 @@ func _part_name(id: String) -> String:
 		"latch": return tr("Reopen relay")
 		"any-command": return tr("Open-command combiner")
 		"gate-driver": return tr("Gate driver")
+		"marker-sensor": return tr("Marker sensor")
+		"arrival-sensor": return tr("Arrival sensor")
+		"hold-timer": return tr("Hold timer")
+		"sorter-driver": return tr("Diverter driver")
 		"straight": return tr("Straight trace")
 		"elbow": return tr("Elbow trace")
 		"junction": return tr("Junction")
@@ -667,6 +765,14 @@ func _observation_text(signal_id: String, value: Variant) -> String:
 			return tr("At open limit") if value else tr("Away from open limit")
 		"closed_limit":
 			return tr("At closed limit") if value else tr("Away from closed limit")
+		"centered":
+			return tr("Diverter centered") if value else tr("Upper chute selected")
+		"exits":
+			var exits := PackedStringArray()
+			for item: Dictionary in value:
+				exits.append(tr("Parcel %s to upper chute") % item.parcel if item.chute == "upper"
+					else tr("Parcel %s to lower chute") % item.parcel)
+			return "\n".join(exits) if not exits.is_empty() else tr("No parcel exits")
 		"interlocked":
 			return tr("Both requests blocked") if value else tr("Directions available")
 		_:

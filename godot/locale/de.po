@@ -343,3 +343,95 @@ msgstr "Zusammenführung der Öffnungsbefehle"
 
 msgid "Gate driver"
 msgstr "Tortreiber"
+
+msgid "First Parcel"
+msgstr "Erstes Paket"
+
+msgid "Send marked parcel A to the upper chute and unmarked parcel B to the lower chute."
+msgstr "Leite das markierte Paket A zur oberen und das unmarkierte Paket B zur unteren Rutsche."
+
+msgid "Connect the marker sensor to the diverter. Its signal stays on until the marked parcel exits."
+msgstr "Verbinde den Markierungssensor mit der Weiche. Sein Signal bleibt aktiv, bis das markierte Paket austritt."
+
+msgid "Marked parcel on slow belt"
+msgstr "Markiertes Paket auf langsamem Band"
+
+msgid "Unmarked parcel on slow belt"
+msgstr "Unmarkiertes Paket auf langsamem Band"
+
+msgid "Marked parcel on fast belt"
+msgstr "Markiertes Paket auf schnellem Band"
+
+msgid "Unmarked parcel on fast belt"
+msgstr "Unmarkiertes Paket auf schnellem Band"
+
+msgid "Hold the Diverter"
+msgstr "Weiche halten"
+
+msgid "Hold the marked route until the parcel clears the diverter at either belt speed."
+msgstr "Halte die Route für markierte Pakete, bis das Paket die Weiche bei beiden Bandgeschwindigkeiten passiert hat."
+
+msgid "The marker is now a pulse. Place a hold timer and compare the slow travel time with its duration."
+msgstr "Die Markierung gibt jetzt einen Impuls aus. Setze einen Haltezeitgeber ein und vergleiche seine Dauer mit der langsamen Laufzeit."
+
+msgid "Mixed Queue"
+msgstr "Gemischte Reihe"
+
+msgid "Sort A, B, and A in order, then let the diverter return to center."
+msgstr "Sortiere A, B und A der Reihe nach und lass die Weiche dann in die Mitte zurückkehren."
+
+msgid "Watch the hold signal when B reaches the detector. Find the wire that resets the timer early."
+msgstr "Beobachte das Haltesignal, wenn B den Sensor erreicht. Finde die Leitung, die den Zeitgeber vorzeitig zurücksetzt."
+
+msgid "Mixed queue on slow belt"
+msgstr "Gemischte Reihe auf langsamem Band"
+
+msgid "Mixed queue on fast belt"
+msgstr "Gemischte Reihe auf schnellem Band"
+
+msgid "Hold duration (ms)"
+msgstr "Haltedauer (ms)"
+
+msgid "Parcel sorter"
+msgstr "Paketsortierer"
+
+msgid "The belt advances on each step. The center position sends parcels to the lower chute."
+msgstr "Das Band bewegt sich mit jedem Schritt. In Mittelstellung gehen Pakete zur unteren Rutsche."
+
+msgid "Feed parcel A"
+msgstr "Paket A auflegen"
+
+msgid "Feed parcel B"
+msgstr "Paket B auflegen"
+
+msgid "Fast belt"
+msgstr "Schnelles Band"
+
+msgid "Upper chute selected"
+msgstr "Obere Rutsche gewählt"
+
+msgid "Diverter centered"
+msgstr "Weiche in Mittelstellung"
+
+msgid "Marker sensor"
+msgstr "Markierungssensor"
+
+msgid "Arrival sensor"
+msgstr "Ankunftssensor"
+
+msgid "Hold timer"
+msgstr "Haltezeitgeber"
+
+msgid "Diverter driver"
+msgstr "Weichentreiber"
+
+#, python-format
+msgid "Parcel %s to upper chute"
+msgstr "Paket %s zur oberen Rutsche"
+
+#, python-format
+msgid "Parcel %s to lower chute"
+msgstr "Paket %s zur unteren Rutsche"
+
+msgid "No parcel exits"
+msgstr "Keine Pakete ausgetreten"

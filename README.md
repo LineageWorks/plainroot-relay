@@ -3,8 +3,9 @@
 Relay is a Godot puzzle game about building and testing circuits that control
 small machines. The fan chapter covers continuity, automatic temperature
 control, and diode polarity. The gate chapter adds end stops, an
-obstruction sensor, and a timed reopening puzzle. Pass the required
-tests to unlock the next scenario. Relay remembers
+obstruction sensor, and a timed reopening puzzle. The sorter chapter
+covers marker detection, adjustable signal holds, and overlapping parcels.
+Pass the required tests to unlock the next scenario. Relay remembers
 completed levels and the last selected scenario locally. Manual play and
 the headless checks use the same circuit model on a fixed 20 ms tick.
 

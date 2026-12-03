@@ -343,3 +343,95 @@ msgstr "جامع أوامر الفتح"
 
 msgid "Gate driver"
 msgstr "مشغّل البوابة"
+
+msgid "First Parcel"
+msgstr "الطرد الأول"
+
+msgid "Send marked parcel A to the upper chute and unmarked parcel B to the lower chute."
+msgstr "وجّه الطرد A المعلّم إلى المجرى العلوي والطرد B غير المعلّم إلى المجرى السفلي."
+
+msgid "Connect the marker sensor to the diverter. Its signal stays on until the marked parcel exits."
+msgstr "صِل مستشعر العلامة بالمحوّل. تبقى الإشارة فعّالة حتى خروج الطرد المعلّم."
+
+msgid "Marked parcel on slow belt"
+msgstr "طرد معلّم على حزام بطيء"
+
+msgid "Unmarked parcel on slow belt"
+msgstr "طرد غير معلّم على حزام بطيء"
+
+msgid "Marked parcel on fast belt"
+msgstr "طرد معلّم على حزام سريع"
+
+msgid "Unmarked parcel on fast belt"
+msgstr "طرد غير معلّم على حزام سريع"
+
+msgid "Hold the Diverter"
+msgstr "تثبيت المحوّل"
+
+msgid "Hold the marked route until the parcel clears the diverter at either belt speed."
+msgstr "ثبّت مسار الطرد المعلّم حتى يجتاز المحوّل عند كلتا سرعتي الحزام."
+
+msgid "The marker is now a pulse. Place a hold timer and compare the slow travel time with its duration."
+msgstr "تصل العلامة الآن على شكل نبضة. ضع مؤقّت تثبيت وقارن مدّته بزمن المرور على السرعة البطيئة."
+
+msgid "Mixed Queue"
+msgstr "طابور مختلط"
+
+msgid "Sort A, B, and A in order, then let the diverter return to center."
+msgstr "افرز A ثم B ثم A بالترتيب، ثم أعد المحوّل إلى الوسط."
+
+msgid "Watch the hold signal when B reaches the detector. Find the wire that resets the timer early."
+msgstr "راقب إشارة التثبيت عندما يصل B إلى المستشعر. ابحث عن السلك الذي يعيد ضبط المؤقّت مبكرًا."
+
+msgid "Mixed queue on slow belt"
+msgstr "طابور مختلط على حزام بطيء"
+
+msgid "Mixed queue on fast belt"
+msgstr "طابور مختلط على حزام سريع"
+
+msgid "Hold duration (ms)"
+msgstr "مدة التثبيت (مللي ثانية)"
+
+msgid "Parcel sorter"
+msgstr "فارز الطرود"
+
+msgid "The belt advances on each step. The center position sends parcels to the lower chute."
+msgstr "يتقدّم الحزام مع كل خطوة. يوجّه الوضع الأوسط الطرود إلى المجرى السفلي."
+
+msgid "Feed parcel A"
+msgstr "أدخل الطرد A"
+
+msgid "Feed parcel B"
+msgstr "أدخل الطرد B"
+
+msgid "Fast belt"
+msgstr "حزام سريع"
+
+msgid "Upper chute selected"
+msgstr "المجرى العلوي محدد"
+
+msgid "Diverter centered"
+msgstr "المحوّل في الوسط"
+
+msgid "Marker sensor"
+msgstr "مستشعر العلامة"
+
+msgid "Arrival sensor"
+msgstr "مستشعر الوصول"
+
+msgid "Hold timer"
+msgstr "مؤقّت تثبيت"
+
+msgid "Diverter driver"
+msgstr "مشغّل المحوّل"
+
+#, python-format
+msgid "Parcel %s to upper chute"
+msgstr "الطرد %s إلى المجرى العلوي"
+
+#, python-format
+msgid "Parcel %s to lower chute"
+msgstr "الطرد %s إلى المجرى السفلي"
+
+msgid "No parcel exits"
+msgstr "لم يخرج أي طرد"

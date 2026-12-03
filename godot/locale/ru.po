@@ -343,3 +343,95 @@ msgstr "Объединитель команд открытия"
 
 msgid "Gate driver"
 msgstr "Драйвер ворот"
+
+msgid "First Parcel"
+msgstr "Первая посылка"
+
+msgid "Send marked parcel A to the upper chute and unmarked parcel B to the lower chute."
+msgstr "Направьте отмеченную посылку A в верхний лоток, а неотмеченную B — в нижний."
+
+msgid "Connect the marker sensor to the diverter. Its signal stays on until the marked parcel exits."
+msgstr "Подключите датчик метки к стрелке. Сигнал остаётся включённым до выхода отмеченной посылки."
+
+msgid "Marked parcel on slow belt"
+msgstr "Посылка с меткой на медленной ленте"
+
+msgid "Unmarked parcel on slow belt"
+msgstr "Посылка без метки на медленной ленте"
+
+msgid "Marked parcel on fast belt"
+msgstr "Посылка с меткой на быстрой ленте"
+
+msgid "Unmarked parcel on fast belt"
+msgstr "Посылка без метки на быстрой ленте"
+
+msgid "Hold the Diverter"
+msgstr "Удержание стрелки"
+
+msgid "Hold the marked route until the parcel clears the diverter at either belt speed."
+msgstr "Удерживайте маршрут для отмеченной посылки, пока она не пройдёт стрелку при любой скорости ленты."
+
+msgid "The marker is now a pulse. Place a hold timer and compare the slow travel time with its duration."
+msgstr "Метка теперь даёт импульс. Установите таймер удержания и сравните его длительность со временем движения на медленной ленте."
+
+msgid "Mixed Queue"
+msgstr "Смешанная очередь"
+
+msgid "Sort A, B, and A in order, then let the diverter return to center."
+msgstr "Отсортируйте A, B и A по порядку и верните стрелку в центр."
+
+msgid "Watch the hold signal when B reaches the detector. Find the wire that resets the timer early."
+msgstr "Проследите за сигналом удержания, когда B достигнет датчика. Найдите провод, который сбрасывает таймер раньше времени."
+
+msgid "Mixed queue on slow belt"
+msgstr "Смешанная очередь на медленной ленте"
+
+msgid "Mixed queue on fast belt"
+msgstr "Смешанная очередь на быстрой ленте"
+
+msgid "Hold duration (ms)"
+msgstr "Время удержания (мс)"
+
+msgid "Parcel sorter"
+msgstr "Сортировщик посылок"
+
+msgid "The belt advances on each step. The center position sends parcels to the lower chute."
+msgstr "Лента движется с каждым шагом. В центральном положении посылки направляются в нижний лоток."
+
+msgid "Feed parcel A"
+msgstr "Подать посылку A"
+
+msgid "Feed parcel B"
+msgstr "Подать посылку B"
+
+msgid "Fast belt"
+msgstr "Быстрая лента"
+
+msgid "Upper chute selected"
+msgstr "Выбран верхний лоток"
+
+msgid "Diverter centered"
+msgstr "Стрелка в центре"
+
+msgid "Marker sensor"
+msgstr "Датчик метки"
+
+msgid "Arrival sensor"
+msgstr "Датчик прибытия"
+
+msgid "Hold timer"
+msgstr "Таймер удержания"
+
+msgid "Diverter driver"
+msgstr "Драйвер стрелки"
+
+#, python-format
+msgid "Parcel %s to upper chute"
+msgstr "Посылка %s в верхний лоток"
+
+#, python-format
+msgid "Parcel %s to lower chute"
+msgstr "Посылка %s в нижний лоток"
+
+msgid "No parcel exits"
+msgstr "Ни одна посылка не вышла"

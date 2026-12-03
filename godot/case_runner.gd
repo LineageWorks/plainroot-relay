@@ -40,6 +40,13 @@ static func _run_case(board: Dictionary, test: Dictionary, scenario: Dictionary)
 				"never":
 					if time_ms >= check.from_ms and time_ms <= check.to_ms and actual == check.value:
 						return _fail(result, check, time_ms, check.value, actual)
+				"sequence":
+					var observed: Array = actual
+					var expected: Array = check.value
+					if observed.size() > expected.size() or observed != expected.slice(0, observed.size()):
+						return _fail(result, check, time_ms, expected, observed)
+					if time_ms == check.time_ms and observed != expected:
+						return _fail(result, check, time_ms, expected, observed)
 				"reaches":
 					if time_ms >= check.get("from_ms", 0) and time_ms <= check.to_ms:
 						if actual == check.value:

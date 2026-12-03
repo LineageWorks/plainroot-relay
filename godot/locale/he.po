@@ -343,3 +343,95 @@ msgstr "מאחד פקודות פתיחה"
 
 msgid "Gate driver"
 msgstr "בקר השער"
+
+msgid "First Parcel"
+msgstr "החבילה הראשונה"
+
+msgid "Send marked parcel A to the upper chute and unmarked parcel B to the lower chute."
+msgstr "שלחו חבילה מסומנת A למסילה העליונה וחבילה לא מסומנת B למסילה התחתונה."
+
+msgid "Connect the marker sensor to the diverter. Its signal stays on until the marked parcel exits."
+msgstr "חברו את חיישן הסימון למנתב. האות נשאר פעיל עד יציאת החבילה המסומנת."
+
+msgid "Marked parcel on slow belt"
+msgstr "חבילה מסומנת על מסוע איטי"
+
+msgid "Unmarked parcel on slow belt"
+msgstr "חבילה לא מסומנת על מסוע איטי"
+
+msgid "Marked parcel on fast belt"
+msgstr "חבילה מסומנת על מסוע מהיר"
+
+msgid "Unmarked parcel on fast belt"
+msgstr "חבילה לא מסומנת על מסוע מהיר"
+
+msgid "Hold the Diverter"
+msgstr "החזקת המנתב"
+
+msgid "Hold the marked route until the parcel clears the diverter at either belt speed."
+msgstr "החזיקו את הנתיב לחבילה מסומנת עד שתעבור את המנתב בכל אחת משתי המהירויות."
+
+msgid "The marker is now a pulse. Place a hold timer and compare the slow travel time with its duration."
+msgstr "הסימון מתקבל כעת כפעימה. הציבו קוצב השהיה והשוו את משכו לזמן התנועה במהירות האיטית."
+
+msgid "Mixed Queue"
+msgstr "תור מעורב"
+
+msgid "Sort A, B, and A in order, then let the diverter return to center."
+msgstr "מיינו את A, ‏B ו־A לפי הסדר, ואז החזירו את המנתב למרכז."
+
+msgid "Watch the hold signal when B reaches the detector. Find the wire that resets the timer early."
+msgstr "בדקו את אות ההחזקה כאשר B מגיעה לגלאי. מצאו את החוט שמאפס את הקוצב מוקדם מדי."
+
+msgid "Mixed queue on slow belt"
+msgstr "תור מעורב על מסוע איטי"
+
+msgid "Mixed queue on fast belt"
+msgstr "תור מעורב על מסוע מהיר"
+
+msgid "Hold duration (ms)"
+msgstr "משך ההחזקה (אלפיות שנייה)"
+
+msgid "Parcel sorter"
+msgstr "ממיין חבילות"
+
+msgid "The belt advances on each step. The center position sends parcels to the lower chute."
+msgstr "המסוע מתקדם בכל צעד. במצב המרכזי החבילות נשלחות למסילה התחתונה."
+
+msgid "Feed parcel A"
+msgstr "הזנת חבילה A"
+
+msgid "Feed parcel B"
+msgstr "הזנת חבילה B"
+
+msgid "Fast belt"
+msgstr "מסוע מהיר"
+
+msgid "Upper chute selected"
+msgstr "המסילה העליונה נבחרה"
+
+msgid "Diverter centered"
+msgstr "המנתב במרכז"
+
+msgid "Marker sensor"
+msgstr "חיישן סימון"
+
+msgid "Arrival sensor"
+msgstr "חיישן הגעה"
+
+msgid "Hold timer"
+msgstr "קוצב השהיה"
+
+msgid "Diverter driver"
+msgstr "בקר המנתב"
+
+#, python-format
+msgid "Parcel %s to upper chute"
+msgstr "חבילה %s למסילה העליונה"
+
+#, python-format
+msgid "Parcel %s to lower chute"
+msgstr "חבילה %s למסילה התחתונה"
+
+msgid "No parcel exits"
+msgstr "אין חבילות שיצאו"

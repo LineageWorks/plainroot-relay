@@ -2,6 +2,7 @@ extends RefCounted
 ## The same fixed-step circuit powers manual play and scenario tests.
 
 const Gate = preload("res://gate.gd")
+const Sorter = preload("res://sorter.gd")
 
 const SIZE := Vector2i(7, 5)
 const TICK_MS := 20
@@ -30,12 +31,17 @@ const PART_PORTS := {
 	"latch": {Side.WEST: Port.LOGIC, Side.SOUTH: Port.LOGIC, Side.EAST: Port.LOGIC, Side.NORTH: Port.LOGIC},
 	"any-command": {Side.WEST: Port.LOGIC, Side.SOUTH: Port.LOGIC, Side.EAST: Port.LOGIC},
 	"gate-driver": {Side.NORTH: Port.LOGIC, Side.SOUTH: Port.LOGIC},
+	"marker-sensor": {Side.EAST: Port.LOGIC},
+	"arrival-sensor": {Side.EAST: Port.LOGIC},
+	"hold-timer": {Side.WEST: Port.LOGIC, Side.NORTH: Port.LOGIC, Side.EAST: Port.LOGIC},
+	"sorter-driver": {Side.WEST: Port.LOGIC},
 }
 
 var board: Dictionary
 var machine: String
 var initial: Dictionary
 var gate := Gate.new()
+var sorter := Sorter.new()
 var inputs: Dictionary
 var tick := 0
 var fault := ""
@@ -75,6 +81,9 @@ func reset() -> void:
 	if machine == "gate":
 		inputs = {"open_button": false, "close_button": false, "obstacle": false}
 		gate.reset(initial)
+	elif machine == "sorter":
+		inputs = {"feed": "", "belt_speed": initial.get("belt_speed", 1)}
+		sorter.reset()
 	fault = ""
 	fan_running = false
 	supply.clear()
@@ -86,12 +95,20 @@ func reset() -> void:
 func step() -> void:
 	tick += 1
 	evaluate()
-	if machine == "gate" and fault.is_empty():
-		gate.advance()
+	if fault.is_empty():
+		match machine:
+			"gate":
+				gate.advance()
+			"sorter":
+				sorter.advance(inputs.feed, inputs.belt_speed)
+				inputs.feed = ""
 
 
 func observations() -> Dictionary:
-	return gate.observations() if machine == "gate" else {"fan_running": fan_running}
+	match machine:
+		"gate": return gate.observations()
+		"sorter": return sorter.observations()
+		_: return {"fan_running": fan_running}
 
 
 func evaluate() -> void:
@@ -103,6 +120,9 @@ func evaluate() -> void:
 	signal_domains.clear()
 	if machine == "gate":
 		_evaluate_gate()
+		return
+	if machine == "sorter":
+		_evaluate_sorter()
 		return
 	var sources: Array[Vector2i] = _parts("battery")
 	var drives: Array[Vector2i] = _parts("motor") + _parts("motor-driver")
@@ -219,6 +239,28 @@ func _settle_gate_signals(sources: Dictionary, source_domains: Dictionary,
 		if not fault.is_empty() or previous == signals:
 			return
 	fault = "signal_conflict"
+
+
+func _evaluate_sorter() -> void:
+	sorter.held = false
+	var marker: bool = sorter.marked_present if initial.get("maintained_marker", false) else sorter.marked_pulse
+	for cell in _parts("marker-sensor"):
+		_write_signal(_pin(cell, Side.EAST), Port.LOGIC, marker)
+	for cell in _parts("arrival-sensor"):
+		_write_signal(_pin(cell, Side.EAST), Port.LOGIC, sorter.any_pulse)
+	sorter.pending_holds.clear()
+	for cell in _parts("hold-timer"):
+		var until: int = sorter.holds.get(cell, 0)
+		if signals.get(_pin(cell, Side.WEST), false):
+			var milliseconds: int = board[cell][2]
+			until = tick + ceili(float(milliseconds) / TICK_MS)
+		elif signals.get(_pin(cell, Side.NORTH), false):
+			until = tick
+		sorter.pending_holds[cell] = until
+		_write_signal(_pin(cell, Side.EAST), Port.LOGIC, tick < until)
+	var drives := _parts("sorter-driver")
+	if drives.size() == 1 and fault.is_empty():
+		sorter.held = signals.get(_pin(drives[0], Side.WEST), false)
 
 
 func _parts(kind: String) -> Array[Vector2i]:

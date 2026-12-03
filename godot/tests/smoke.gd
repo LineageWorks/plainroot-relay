@@ -97,6 +97,7 @@ func _exercise() -> void:
 	_check(circuit.board == workbench.scenario.board, "board reset restores the scenario")
 	_exercise_fan_chapter(workbench)
 	_exercise_gate_chapter(workbench)
+	_exercise_sorter_chapter(workbench)
 	workbench._pick_scenario(1)
 	workbench.free()
 	var resumed := WORKBENCH.instantiate()
@@ -198,6 +199,50 @@ func _exercise_gate_chapter(workbench: Control) -> void:
 	workbench._run_tests()
 	_check(workbench._passed(workbench.test_results), "Reopen also passes the obstruction case")
 	_check(workbench._optional_target_met(), "Reopen retains its request when the obstruction clears")
+
+
+func _exercise_sorter_chapter(workbench: Control) -> void:
+	_check(not workbench.picker.is_item_disabled(6), "gate chapter unlocks First Parcel")
+	workbench._pick_scenario(6)
+	workbench._run_tests()
+	_check(not workbench.test_results[0].passed, "First Parcel starter sends A to the wrong chute")
+	workbench._select(Vector2i(1, 2))
+	workbench._edit(["straight", 0])
+	workbench._run_tests()
+	_check(workbench._passed(workbench.test_results), "First Parcel passes both routes")
+	workbench._queue_parcel("A")
+	workbench._step_once()
+	_check(workbench.circuit.sorter.parcels.size() == 1 and workbench.parcels_on_preview.size() == 1,
+		"manual feed shows parcel on belt")
+	for index in 13:
+		workbench._step_once()
+	_check(workbench.circuit.sorter.exits[0].chute == "upper", "manual delivery follows the diverter")
+	workbench._reset_simulation()
+	_check(workbench.circuit.sorter.exits.is_empty() and workbench.parcels_on_preview.is_empty(),
+		"reset clears parcels and exits")
+
+	workbench._pick_scenario(7)
+	workbench._run_tests()
+	_check(not workbench.test_results[0].passed, "Hold the Diverter starter loses the pulse")
+	workbench._select(Vector2i(3, 2))
+	workbench._edit(["hold-timer", 0, 120])
+	workbench._run_tests()
+	_check(not workbench.test_results[0].passed and workbench.test_results[2].passed,
+		"too short a timer passes only the fast marked case")
+	workbench._set_hold_duration(220)
+	workbench._run_tests()
+	_check(workbench._passed(workbench.test_results), "timer holds at both speeds")
+	_check(workbench._optional_target_met(), "hold is within the optional duration")
+
+	workbench._pick_scenario(8)
+	workbench._run_tests()
+	_check(not workbench.test_results[0].passed and workbench.test_results[1].passed,
+		"early reset breaks the overlapping slow queue")
+	workbench._select(Vector2i(3, 1))
+	workbench._edit([])
+	workbench._run_tests()
+	_check(workbench._passed(workbench.test_results), "Mixed Queue sorts each parcel and centers")
+	_check(workbench._optional_target_met(), "repair changes only the reset branch")
 
 
 func _check(result: bool, description: String) -> void:

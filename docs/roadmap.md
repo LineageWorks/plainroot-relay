@@ -5,8 +5,8 @@ Players inspect live signals, edit a circuit, and run repeatable tests. The
 campaign introduces a new idea through a build, a modification, and a repair
 for each machine. There is no time pressure on editing.
 
-**Current build.** The fan and gate chapters are playable with six scenarios,
-hints, optional targets, saved progression, and a fixed-step test runner.
+**Current build.** All nine fan, gate, and sorter scenarios are playable,
+with hints, optional targets, saved progression, and a fixed-step test runner.
 Relay follows the Plainroot system theme and ships in English, German,
 Russian, Arabic, and Hebrew.
 
@@ -26,13 +26,11 @@ and project formats.
 
 ## Next implementation milestone
 
-1. Add a belt model that records each parcel's arrival ID, chute, and exit
-   order. Build First Parcel using a maintained detector signal.
-2. Add a pulsed detector and a configurable teaching timer. The Hold the
-   Diverter cases should distinguish an adequate hold from one that works
-   only with the fast belt.
-3. Complete Mixed Queue with overlapping detection and verify all nine
-   scenario starters and reference boards before the campaign preview.
+1. Add Free Assembly with a blank board and a reusable template for each
+   machine.
+2. Save board edits and initial machine parameters as a versioned local
+   project. Exercise reopen, duplicate, and invalid-file handling.
+3. Use the same project model for challenge constraints and authored tests.
 
 ## Release checks
 

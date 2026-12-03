@@ -1,7 +1,6 @@
 # Relay campaign specifications
 
-The fan and gate chapters are playable. The sorter chapter is a design
-specification. Each level gives the player a goal and an imperfect starting
+All nine campaign scenarios are playable. Each level gives the player a goal and an imperfect starting
 board. The reference circuit is a development fixture. Any circuit that
 respects the scenario's edit limits and passes its required tests solves it.
 Optional targets reward circuit design and test coverage.

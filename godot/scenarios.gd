@@ -121,7 +121,7 @@ static func _at(signal_id: String, value: Variant, time_ms: int) -> Dictionary:
 
 
 static func campaign() -> Array[Dictionary]:
-	return fan_chapter() + _gate_chapter()
+	return fan_chapter() + _gate_chapter() + _sorter_chapter()
 
 
 static func _gate_chapter() -> Array[Dictionary]:
@@ -249,3 +249,81 @@ static func _reaches(signal_id: String, value: Variant, by_ms: int, from_ms: int
 static func _never(signal_id: String, value: Variant, from_ms: int, to_ms: int) -> Dictionary:
 	return {"kind": "never", "signal": signal_id, "value": value,
 		"from_ms": from_ms, "to_ms": to_ms}
+
+
+static func _sorter_chapter() -> Array[Dictionary]:
+	var base := {
+		Vector2i(0, 2): ["marker-sensor", 0],
+		Vector2i(1, 2): ["straight", 0],
+		Vector2i(2, 2): ["straight", 0],
+		Vector2i(3, 2): ["straight", 0],
+		Vector2i(4, 2): ["straight", 0],
+		Vector2i(5, 2): ["straight", 0],
+		Vector2i(6, 2): ["sorter-driver", 0],
+	}
+	var first_exit := [_exit(1, "A", "upper")]
+	var second_exit := [_exit(1, "B", "lower")]
+	var feed_a := [_event(20, "feed", "A")]
+	var feed_b := [_event(20, "feed", "B")]
+	var first := _sorter_scenario("first-parcel", "First Parcel",
+		"Send marked parcel A to the upper chute and unmarked parcel B to the lower chute.",
+		"Connect the marker sensor to the diverter. Its signal stays on until the marked parcel exits.",
+		base.duplicate(), [
+			_sorter_case("Marked parcel on slow belt", 1, feed_a, first_exit, 320),
+			_sorter_case("Unmarked parcel on slow belt", 1, feed_b, second_exit, 320),
+		])
+	first.board.erase(Vector2i(1, 2))
+	first.locked = first.board.keys()
+	first.initial.maintained_marker = true
+	first.optional_edits = [Vector2i(1, 2)]
+
+	var hold := _sorter_scenario("hold-diverter", "Hold the Diverter",
+		"Hold the marked route until the parcel clears the diverter at either belt speed.",
+		"The marker is now a pulse. Place a hold timer and compare the slow travel time with its duration.",
+		base.duplicate(), [
+			_sorter_case("Marked parcel on slow belt", 1, feed_a, first_exit, 420),
+			_sorter_case("Unmarked parcel on slow belt", 1, feed_b, second_exit, 420),
+			_sorter_case("Marked parcel on fast belt", 2, feed_a, first_exit, 420),
+			_sorter_case("Unmarked parcel on fast belt", 2, feed_b, second_exit, 420),
+		])
+	hold.locked = hold.board.keys()
+	hold.locked.erase(Vector2i(3, 2))
+	hold.parts = TRACES + ["hold-timer"]
+	hold.limits = {"hold-timer": 1}
+	hold.optional_max_hold = 240
+
+	var queue := feed_a + [_event(160, "feed", "B"), _event(480, "feed", "A")]
+	var exits := [_exit(1, "A", "upper"), _exit(2, "B", "lower"), _exit(3, "A", "upper")]
+	var mixed := _sorter_scenario("mixed-queue", "Mixed Queue",
+		"Sort A, B, and A in order, then let the diverter return to center.",
+		"Watch the hold signal when B reaches the detector. Find the wire that resets the timer early.",
+		base.duplicate(), [
+			_sorter_case("Mixed queue on slow belt", 1, queue, exits, 920),
+			_sorter_case("Mixed queue on fast belt", 2, queue, exits, 920),
+		])
+	mixed.board[Vector2i(3, 2)] = ["hold-timer", 0, 220]
+	mixed.board[Vector2i(3, 0)] = ["arrival-sensor", 1]
+	mixed.board[Vector2i(3, 1)] = ["straight", 1]
+	mixed.locked = mixed.board.keys()
+	mixed.locked.erase(Vector2i(3, 1))
+	mixed.optional_edits = [Vector2i(3, 1)]
+	return [first, hold, mixed]
+
+
+static func _sorter_scenario(id: String, title: String, goal: String, hint: String,
+		board: Dictionary, cases: Array) -> Dictionary:
+	return {"id": id, "title": title, "goal": goal, "hint": hint, "board": board,
+		"machine": "sorter", "initial": {}, "locked": [], "parts": TRACES,
+		"limits": {}, "cases": cases}
+
+
+static func _sorter_case(label: String, speed: int, events: Array, exits: Array, timeout_ms: int) -> Dictionary:
+	var end := mini(timeout_ms, 800) if exits.size() > 1 else 320
+	return _gate_case(label, {"belt_speed": speed}, [
+		{"kind": "sequence", "signal": "exits", "time_ms": end, "value": exits},
+		_at("centered", true, timeout_ms),
+	], timeout_ms, events)
+
+
+static func _exit(id: int, parcel: String, chute: String) -> Dictionary:
+	return {"id": id, "parcel": parcel, "chute": chute}
