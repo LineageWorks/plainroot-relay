@@ -154,7 +154,10 @@ static func read_document(path: String) -> Dictionary:
 	var length := file.get_length()
 	if length > MAX_BYTES:
 		return {"error": "large"}
-	var data: Variant = JSON.parse_string(file.get_buffer(length).get_string_from_utf8())
+	var json := JSON.new()
+	if json.parse(file.get_buffer(length).get_string_from_utf8()) != OK:
+		return {"error": "invalid"}
+	var data: Variant = json.data
 	if not data is Dictionary:
 		return {"error": "invalid"}
 	if not data.has("version") or not whole(data.version, VERSION, VERSION):

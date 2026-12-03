@@ -496,9 +496,6 @@ msgstr "Die Datei ist zu groß."
 msgid "This Relay file version is unsupported."
 msgstr "Diese Relay-Dateiversion wird nicht unterstützt."
 
-msgid "The file is not a valid Relay project."
-msgstr "Die Datei enthält kein gültiges Relay-Projekt."
-
 msgid "Use a .relay.json file name."
 msgstr "Verwende einen Dateinamen mit .relay.json."
 
@@ -513,3 +510,222 @@ msgstr "Torvorlage"
 
 msgid "Sorter template"
 msgstr "Sortierervorlage"
+
+#, python-format
+msgid "%d ms · %s"
+msgstr "%d ms · %s"
+
+#, python-format
+msgid "%d ms · %s = %s"
+msgstr "%d ms · %s = %s"
+
+#, python-format
+msgid "%d–%d ms · %s · %s"
+msgstr "%d–%d ms · %s · %s"
+
+msgid "Add a goal and at least one valid test case."
+msgstr "Füge ein Ziel und mindestens einen gültigen Testfall hinzu."
+
+msgid "Add an expectation and keep each input and check within the timeout."
+msgstr "Füge einen erwarteten Zustand hinzu. Alle Eingaben und Prüfungen müssen innerhalb der Zeitgrenze liegen."
+
+msgid "Add assertion"
+msgstr "Prüfung hinzufügen"
+
+msgid "Add expected exit"
+msgstr "Erwarteten Auslauf ergänzen"
+
+msgid "Add test case"
+msgstr "Testfall hinzufügen"
+
+msgid "Add timed input"
+msgstr "Zeitgesteuerte Eingabe"
+
+msgid "Belt speed"
+msgstr "Bandgeschwindigkeit"
+
+#, python-format
+msgid "Case %d"
+msgstr "Testfall %d"
+
+msgid "Case name"
+msgstr "Name des Testfalls"
+
+msgid "Challenge authoring"
+msgstr "Herausforderung bearbeiten"
+
+msgid "Challenge exported."
+msgstr "Herausforderung exportiert."
+
+msgid "Challenge goal"
+msgstr "Ziel der Herausforderung"
+
+msgid "Challenge hint"
+msgstr "Tipp zur Herausforderung"
+
+msgid "Challenge opened."
+msgstr "Herausforderung geöffnet."
+
+msgid "Check type"
+msgstr "Art der Prüfung"
+
+msgid "Chute"
+msgstr "Auslauf"
+
+msgid "Create a challenge from Free Assembly or open a challenge file."
+msgstr "Erstelle eine Herausforderung aus dem freien Aufbau oder öffne eine Herausforderungsdatei."
+
+msgid "Create from Free Assembly"
+msgstr "Aus freiem Aufbau erstellen"
+
+msgid "Create or open a Free Assembly project first."
+msgstr "Erstelle oder öffne zuerst ein Projekt im freien Aufbau."
+
+msgid "Custom Challenges"
+msgstr "Eigene Herausforderungen"
+
+msgid "Discard this challenge draft?"
+msgstr "Diesen Entwurf verwerfen?"
+
+msgid "Drive direction"
+msgstr "Antriebsrichtung"
+
+msgid "Export challenge"
+msgstr "Herausforderung exportieren"
+
+msgid "Fast"
+msgstr "Schnell"
+
+msgid "Feed parcel"
+msgstr "Paket auflegen"
+
+msgid "From (ms)"
+msgstr "Von (ms)"
+
+msgid "Lock or unlock selected tile"
+msgstr "Feld sperren/freigeben"
+
+msgid "Lower chute"
+msgstr "Unterer Auslauf"
+
+msgid "Machine input"
+msgstr "Maschineneingabe"
+
+msgid "Maximum editable parts"
+msgstr "Anzahl veränderbarer Teile"
+
+msgid "Never in state during window"
+msgstr "Zustand tritt nie ein"
+
+msgid "No cases yet"
+msgstr "Noch keine Testfälle"
+
+msgid "Observation"
+msgstr "Beobachtung"
+
+msgid "Off"
+msgstr "Aus"
+
+msgid "On"
+msgstr "Ein"
+
+msgid "Open challenge"
+msgstr "Herausforderung öffnen"
+
+msgid "Parcel"
+msgstr "Paket"
+
+#, python-format
+msgid "Parcel %s → %s"
+msgstr "Paket %s → %s"
+
+msgid "Part to limit"
+msgstr "Teil mit Mengenlimit"
+
+msgid "Reaches state during window"
+msgstr "Erreicht Zustand im Zeitraum"
+
+msgid "Reference captured. Edit the starter board, then add a goal and checks."
+msgstr "Referenz gespeichert. Bearbeite den Startaufbau und füge ein Ziel und Prüfungen hinzu."
+
+msgid "Relay challenge"
+msgstr "Relay-Herausforderung"
+
+msgid "Remove last assertion"
+msgstr "Letzte Prüfung entfernen"
+
+msgid "Remove last case"
+msgstr "Letzten Testfall entfernen"
+
+msgid "Remove last exit"
+msgstr "Letzten Auslauf entfernen"
+
+msgid "Remove last input"
+msgstr "Letzte Eingabe entfernen"
+
+msgid "Select a placed part to change its lock."
+msgstr "Wähle ein platziertes Teil, um es zu sperren oder freizugeben."
+
+msgid "Set part limit"
+msgstr "Mengenlimit festlegen"
+
+msgid "Slow"
+msgstr "Langsam"
+
+msgid "Starting gate position"
+msgstr "Startposition des Tors"
+
+msgid "State at time"
+msgstr "Zustand zum Zeitpunkt"
+
+msgid "Test cases"
+msgstr "Testfälle"
+
+msgid "The challenge has reached its case limit."
+msgstr "Die maximale Zahl an Testfällen wurde erreicht."
+
+msgid "The current board is now the private reference."
+msgstr "Der aktuelle Aufbau ist jetzt die private Referenz."
+
+#, python-format
+msgid "The reference circuit failed: %s"
+msgstr "Die Referenzschaltung besteht diesen Testfall nicht: %s"
+
+msgid "The reference must respect the starter locks and part limits."
+msgstr "Die Referenz muss die gesperrten Felder und Mengenlimits einhalten."
+
+msgid "The reference passes, but the starter already passes every test."
+msgstr "Die Referenz besteht alle Tests. Auch der Startaufbau besteht bereits alle Tests."
+
+msgid "The reference passes. The starter needs a repair."
+msgstr "Die Referenz besteht die Tests. Der Startaufbau muss repariert werden."
+
+msgid "The selected file is invalid for this Relay mode."
+msgstr "Die gewählte Datei ist für diesen Relay-Modus ungültig."
+
+msgid "The starter exceeds an editable part limit."
+msgstr "Der Startaufbau überschreitet ein Mengenlimit für veränderbare Teile."
+
+msgid "Time (ms)"
+msgstr "Zeit (ms)"
+
+msgid "Timeout (ms)"
+msgstr "Zeitgrenze (ms)"
+
+msgid "To (ms)"
+msgstr "Bis (ms)"
+
+msgid "Upper chute"
+msgstr "Oberer Auslauf"
+
+msgid "Use a .relay-challenge.json file name."
+msgstr "Verwende die Dateiendung .relay-challenge.json."
+
+msgid "Use this board as reference"
+msgstr "Als Referenz speichern"
+
+msgid "Validate reference and starter"
+msgstr "Referenz und Startaufbau prüfen"
+
+msgid "Value"
+msgstr "Wert"

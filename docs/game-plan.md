@@ -111,8 +111,8 @@ cannot affect the answer.
 2. Save the board, part values, and initial machine configuration as a
    versioned local project. Open and duplicate use the same data model.
    A new copy gets a new project identity.
-3. Reopen the machine paused at its initial state. Record reproducible
-   input schedules as case data when the player chooses to save a test.
+3. Reopen the machine paused at its initial state. Record reusable tests
+   in Custom Challenges by copying the project into a challenge draft.
 4. Keep project saves and campaign progress separate. Write to a temporary
    file before replacing the last valid save. Report unsupported versions
    and corrupt files without replacing the player's data.
@@ -121,13 +121,17 @@ cannot affect the answer.
 
 1. Copy a Free Assembly project into a challenge draft. Keep a private
    reference solution and create a distinct starter board.
-2. Mark the allowed parts, counts, and edit locks. Write the goal and hints.
+2. Lock individual placed tiles on the 7 × 5 board. Limit the number of
+   editable copies of a part. A limit of zero removes it from the tray,
+   and locked copies do not use the allowance. Write the goal and hint.
 3. Build tests in a form for initial state, timed inputs, and expected
-   results. Populate the allowed inputs and observations from the chosen
-   machine template. Validate the reference solution and warn if the
-   starter already passes.
+   results. Available inputs and observations depend on the machine.
+   Times align to 20 ms ticks. A challenge supports up to 12 cases, each
+   lasting at most 10 seconds, with up to 48 inputs and 24 assertions.
+   Validate the reference solution and report whether the starter passes.
 4. Export the versioned starter, constraints, text, and test cases as a
-   local challenge file. On import, validate the schema, file size, grid
+   local `.relay-challenge.json` file. Keep references separately in Free
+   Assembly `.relay.json` saves. On import, validate the schema, file size, grid
    bounds, IDs, part values, event count, and maximum case duration before
    loading a new playable entry. Treat all imported fields as data.
 5. Verify a round trip with a real challenge. Open it in a fresh profile,

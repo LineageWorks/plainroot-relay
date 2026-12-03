@@ -4,6 +4,8 @@ const Circuit = preload("res://circuit.gd")
 const Catalog = preload("res://scenarios.gd")
 const CaseRunner = preload("res://case_runner.gd")
 const ProjectStore = preload("res://project_store.gd")
+const ChallengeStore = preload("res://challenge_store.gd")
+const ChallengeEditor = preload("res://challenge_editor.gd")
 const TILE_SIZE := 58.0
 const TILE_GAP := 4
 const TWO_COLUMN_WIDTH := 940
@@ -22,6 +24,11 @@ var defaults: Dictionary = {"last-scenario": ""}
 var picker: OptionButton
 var mode_picker: OptionButton
 var assembly_controls: HFlowContainer
+var challenge_controls: HFlowContainer
+var challenge_mount: VBoxContainer
+var challenge_editor: ChallengeEditor
+var challenge_draft: Dictionary = {}
+var challenge_attempt: Dictionary = {}
 var assembly_templates := Catalog.assembly_templates()
 var template_picker: OptionButton
 var assembly_project: Dictionary = {}
@@ -57,6 +64,7 @@ var selection_label: Label
 var input_panel: VBoxContainer
 var goal_label: Label
 var hint_label: Label
+var hint_button: Button
 var tray: HFlowContainer
 var input_controls: Dictionary = {}
 var run_button: Button
@@ -86,11 +94,13 @@ func _ready() -> void:
 	mode_picker = OptionButton.new()
 	mode_picker.add_item(tr("Campaign"))
 	mode_picker.add_item(tr("Free Assembly"))
+	mode_picker.add_item(tr("Custom Challenges"))
 	mode_picker.accessibility_name = tr("Play mode")
 	mode_picker.custom_minimum_size.y = 44
 	mode_picker.item_selected.connect(_change_mode)
 	content.add_child(mode_picker)
 	_build_assembly_controls(content)
+	_build_challenge_controls(content)
 	picker = OptionButton.new()
 	picker.accessibility_name = tr("Scenario")
 	picker.custom_minimum_size.y = 44
@@ -104,13 +114,14 @@ func _ready() -> void:
 	goal_label = _wrapped(content, "")
 	hint_label = _wrapped(content, "")
 	hint_label.hide()
-	_button(content, tr("Hint"), func() -> void: hint_label.visible = not hint_label.visible)
+	hint_button = _button(content, tr("Hint"), func() -> void: hint_label.visible = not hint_label.visible)
 
 	columns = BoxContainer.new()
 	columns.add_theme_constant_override("separation", 18)
 	content.add_child(columns)
 	_build_board_panel(_card(columns))
 	_build_machine_panel(_card(columns))
+	challenge_mount = _stack(content, 12)
 
 	_setup_file_dialogs()
 	resized.connect(_arrange_panels)
@@ -284,6 +295,133 @@ func _build_assembly_controls(content: Container) -> void:
 	file_status.hide()
 
 
+func _build_challenge_controls(content: Container) -> void:
+	challenge_controls = HFlowContainer.new()
+	content.add_child(challenge_controls)
+	_button(challenge_controls, tr("Create from Free Assembly"), _confirm_new_challenge)
+	_button(challenge_controls, tr("Open challenge"), _choose_file.bind("open-challenge"))
+
+
+func _confirm_new_challenge() -> void:
+	_confirm_replace_challenge(_new_challenge)
+
+
+func _confirm_replace_challenge(action: Callable) -> void:
+	if challenge_draft.has("reference"):
+		discard_action = action
+		discard_dialog.dialog_text = tr("Discard this challenge draft?")
+		discard_dialog.popup_centered()
+	else:
+		action.call()
+
+
+func _new_challenge() -> void:
+	if assembly_project.is_empty():
+		_show_file_status(tr("Create or open a Free Assembly project first."))
+		return
+	var source := ProjectStore.new_project(assembly_project.machine,
+		assembly_project.board, assembly_project.initial)
+	source.reference = source.board.duplicate(true)
+	source.locked = []
+	source.limits = {}
+	source.goal = ""
+	source.hint = ""
+	source.cases = []
+	_open_challenge(source)
+	_show_file_status(tr("Reference captured. Edit the starter board, then add a goal and checks."))
+
+
+func _open_challenge(document: Dictionary) -> void:
+	if challenge_editor != null:
+		challenge_mount.remove_child(challenge_editor)
+		challenge_editor.queue_free()
+		challenge_editor = null
+	challenge_draft = document
+	challenge_attempt = document.board.duplicate(true)
+	mode_picker.select(2)
+	_load_challenge()
+
+
+func _load_challenge() -> void:
+	if challenge_draft.is_empty():
+		_load_workbench({"id": "", "mode": "challenge-lobby", "input": "manual", "goal": "",
+			"hint": "", "machine": "fan", "locked": [], "parts": [], "limits": {},
+			"cases": [], "board": {}, "initial": {}}, {})
+		_show_file_status(tr("Create a challenge from Free Assembly or open a challenge file."))
+		return
+	var authoring := challenge_draft.has("reference")
+	var parts := ProjectStore.parts_for(challenge_draft.machine)
+	if not authoring:
+		parts = parts.filter(func(part: String) -> bool: return challenge_draft.limits.get(part, 35) > 0)
+	_load_workbench({
+		"id": challenge_draft.id, "mode": "challenge-author" if authoring else "challenge-play",
+		"machine": challenge_draft.machine, "input": "manual", "goal": challenge_draft.goal,
+		"hint": challenge_draft.hint, "locked": challenge_draft.locked, "parts": parts,
+		"limits": {} if authoring else challenge_draft.limits,
+		"cases": [] if authoring else challenge_draft.cases,
+		"board": challenge_draft.board.duplicate(true), "initial": challenge_draft.initial,
+	}, challenge_draft.board if authoring else challenge_attempt)
+	if authoring and challenge_editor == null:
+		challenge_editor = ChallengeEditor.new()
+		challenge_mount.add_child(challenge_editor)
+		challenge_editor.configure(challenge_draft, _part_name)
+		challenge_editor.lock_requested.connect(_toggle_challenge_lock)
+		challenge_editor.reference_requested.connect(_capture_reference)
+		challenge_editor.validate_requested.connect(_validate_challenge_draft)
+		challenge_editor.export_requested.connect(_export_challenge)
+
+
+func _toggle_challenge_lock() -> void:
+	if not circuit.board.has(selected):
+		_show_file_status(tr("Select a placed part to change its lock."))
+		return
+	if selected in challenge_draft.locked:
+		challenge_draft.locked.erase(selected)
+	else:
+		challenge_draft.locked.append(selected)
+		scenario.board[selected] = circuit.board[selected].duplicate()
+	history.clear()
+	_refresh()
+
+
+func _capture_reference() -> void:
+	challenge_draft.reference = circuit.board.duplicate(true)
+	_show_file_status(tr("The current board is now the private reference."))
+
+
+func _validate_challenge_draft() -> bool:
+	if not ChallengeStore.validate_draft(challenge_draft):
+		_show_file_status(tr("Add a goal and at least one valid test case."))
+		return false
+	if not ChallengeStore.validates_reference(challenge_draft):
+		_show_file_status(tr("The reference must respect the starter locks and part limits."))
+		return false
+	if not ChallengeStore.fits_limits(circuit.board, challenge_draft.locked, challenge_draft.limits):
+		_show_file_status(tr("The starter exceeds an editable part limit."))
+		return false
+	var checks := ChallengeStore.validate_cases(challenge_draft.cases, challenge_draft.machine)
+	var reference := CaseRunner.run(challenge_draft.reference, checks, challenge_draft)
+	if not _passed(reference):
+		_show_file_status(tr("The reference circuit failed: %s") % _name_of_failure(reference))
+		return false
+	var starter := CaseRunner.run(circuit.board, checks, challenge_draft)
+	_show_file_status(tr("The reference passes, but the starter already passes every test.")
+		if _passed(starter) else tr("The reference passes. The starter needs a repair."))
+	return true
+
+
+func _name_of_failure(results: Array[Dictionary]) -> String:
+	for result in results:
+		if not result.passed:
+			return result.name
+	return ""
+
+
+func _export_challenge() -> void:
+	if _validate_challenge_draft():
+		_choose_file("export-challenge")
+
+
 func _setup_file_dialogs() -> void:
 	file_dialog = FileDialog.new()
 	file_dialog.access = FileDialog.ACCESS_FILESYSTEM
@@ -291,7 +429,6 @@ func _setup_file_dialogs() -> void:
 	file_dialog.file_selected.connect(_file_selected)
 	add_child(file_dialog)
 	discard_dialog = ConfirmationDialog.new()
-	discard_dialog.dialog_text = tr("Discard the unsaved changes in this project?")
 	discard_dialog.confirmed.connect(func() -> void: discard_action.call())
 	add_child(discard_dialog)
 
@@ -300,6 +437,8 @@ func _change_mode(index: int) -> void:
 	_show_file_status("")
 	if index == 0:
 		_load_scenario(scenario_index)
+	elif index == 2:
+		_load_challenge()
 	elif assembly_project.is_empty():
 		_new_project(0)
 	else:
@@ -321,6 +460,7 @@ func _confirm_open_project() -> void:
 func _confirm_replace(action: Callable) -> void:
 	if assembly_dirty:
 		discard_action = action
+		discard_dialog.dialog_text = tr("Discard the unsaved changes in this project?")
 		discard_dialog.popup_centered()
 	else:
 		action.call()
@@ -348,17 +488,37 @@ func _open_assembly(project: Dictionary) -> void:
 
 func _choose_file(operation: String) -> void:
 	file_operation = operation
-	var directory := ProjectSettings.globalize_path("user://projects")
+	var challenge_file := operation in ["open-challenge", "export-challenge"]
+	var folder := "user://challenges" if challenge_file else "user://projects"
+	var directory := ProjectSettings.globalize_path(folder)
 	DirAccess.make_dir_recursive_absolute(directory)
 	file_dialog.current_dir = directory
-	file_dialog.filters = PackedStringArray(["*.relay.json ; " + tr("Relay project")])
-	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE if operation == "open" else FileDialog.FILE_MODE_SAVE_FILE
-	if operation != "open":
-		file_dialog.current_file = "project.relay.json"
+	var filter := "*.relay-challenge.json ; " + tr("Relay challenge") if challenge_file else "*.relay.json ; " + tr("Relay project")
+	file_dialog.filters = PackedStringArray([filter])
+	var opening := operation in ["open", "open-challenge"]
+	file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE if opening else FileDialog.FILE_MODE_SAVE_FILE
+	file_dialog.current_file = "" if opening else ("challenge.relay-challenge.json" if challenge_file else "project.relay.json")
 	file_dialog.popup_centered_ratio(0.65)
 
 
 func _file_selected(path: String) -> void:
+	if file_operation == "open-challenge":
+		var imported := ChallengeStore.load_challenge(path)
+		if imported.has("challenge"):
+			_confirm_replace_challenge(func() -> void:
+				_open_challenge(imported.challenge)
+				_show_file_status(tr("Challenge opened.")))
+		else:
+			_show_file_status(_file_error(imported.error))
+		return
+	if file_operation == "export-challenge":
+		if not path.ends_with(".relay-challenge.json"):
+			_show_file_status(tr("Use a .relay-challenge.json file name."))
+			return
+		if _validate_challenge_draft():
+			var problem := ChallengeStore.save_challenge(path, challenge_draft)
+			_show_file_status(tr("Challenge exported.") if problem.is_empty() else _file_error(problem))
+		return
 	if file_operation == "open":
 		var result := ProjectStore.load_project(path)
 		if result.has("error"):
@@ -394,6 +554,8 @@ func _capture_initial() -> void:
 
 
 func _show_file_status(message: String) -> void:
+	if challenge_editor != null:
+		challenge_editor.show_status(message)
 	file_status.text = message
 	file_status.visible = not message.is_empty()
 
@@ -404,7 +566,7 @@ func _file_error(code: String) -> String:
 		"write": return tr("Could not save the selected file.")
 		"large": return tr("The file is too large.")
 		"version": return tr("This Relay file version is unsupported.")
-		_: return tr("The file is not a valid Relay project.")
+		_: return tr("The selected file is invalid for this Relay mode.")
 
 
 func _refresh_scenario_picker() -> void:
@@ -446,11 +608,16 @@ func _load_workbench(next: Dictionary, board: Dictionary) -> void:
 	history.clear()
 	test_results.clear()
 	parcel_queue.clear()
-	goal_label.text = tr(scenario.goal)
-	hint_label.text = tr(scenario.hint)
+	var authored: bool = scenario.get("mode") in ["challenge-play", "challenge-author"]
+	goal_label.text = scenario.goal if authored else tr(scenario.goal)
+	hint_label.text = scenario.hint if authored else tr(scenario.hint)
 	hint_label.hide()
 	picker.visible = _is_campaign()
 	assembly_controls.visible = scenario.get("mode") == "assembly"
+	challenge_controls.visible = mode_picker.selected == 2
+	challenge_mount.visible = scenario.get("mode") == "challenge-author"
+	columns.visible = scenario.get("mode") != "challenge-lobby"
+	hint_button.visible = not scenario.hint.is_empty()
 	verify_button.visible = not scenario.cases.is_empty()
 
 	_clear_children(tray)
@@ -584,6 +751,10 @@ func _board_changed() -> void:
 	if scenario.get("mode") == "assembly":
 		assembly_project.board = circuit.board
 		assembly_dirty = true
+	elif scenario.get("mode") == "challenge-author":
+		challenge_draft.board = circuit.board
+	elif scenario.get("mode") == "challenge-play":
+		challenge_attempt = circuit.board
 	test_results.clear()
 	_update_results()
 	circuit.evaluate()
@@ -644,7 +815,7 @@ func _reset_simulation() -> void:
 
 func _run_tests() -> void:
 	test_results = CaseRunner.run(circuit.board, scenario.cases, scenario)
-	if _passed(test_results):
+	if _is_campaign() and _passed(test_results):
 		_save_progress(true)
 	_update_results()
 
@@ -655,7 +826,8 @@ func _update_results() -> void:
 		lines.append(tr("Run the scenario tests to check your circuit."))
 	for result in test_results:
 		var outcome := tr("Pass") if result.passed else tr("Fail")
-		lines.append(tr("%s — %s") % [tr(result.name), outcome])
+		var label: String = tr(result.name) if _is_campaign() else result.name
+		lines.append(tr("%s — %s") % [label, outcome])
 		if result.fault != "":
 			lines.append(tr("At %d ms: %s.") % [result.time_ms, _fault_name(result.fault)])
 		elif not result.passed:
@@ -669,7 +841,7 @@ func _update_results() -> void:
 		lines.append(tr("Scenario complete"))
 		if _optional_target_met():
 			lines.append(tr("Optional target met"))
-		if scenario_index + 1 < scenarios.size():
+		if _is_campaign() and scenario_index + 1 < scenarios.size():
 			lines.append(tr("The next scenario is available in the scenario list."))
 	if progress_error:
 		lines.append(tr("Campaign progress could not be saved."))
@@ -829,8 +1001,8 @@ func _part_available(id: String) -> bool:
 	if not scenario.limits.has(id) or circuit.board.get(selected, ["", 0])[0] == id:
 		return true
 	var used := 0
-	for tile: Array in circuit.board.values():
-		if tile[0] == id:
+	for cell: Vector2i in circuit.board:
+		if circuit.board[cell][0] == id and cell not in scenario.locked:
 			used += 1
 	return used < scenario.limits[id]
 
@@ -860,6 +1032,12 @@ func _apply_theme(next_tokens: Dictionary) -> void:
 	_button_styles(ui, &"Button", tokens.surface_container_high, tokens.on_surface)
 	_button_styles(ui, &"CheckButton", tokens.surface_container_high, tokens.on_surface)
 	_button_styles(ui, &"FilledButton", tokens.primary, tokens.on_primary)
+	ui.set_stylebox("normal", "LineEdit",
+		_style(tokens.surface_container_high, tokens.outline_variant, 8, tokens.space_3))
+	ui.set_stylebox("focus", "LineEdit", _style(Color.TRANSPARENT, tokens.primary, 8, 0, 2))
+	ui.set_color("font_color", "LineEdit", tokens.on_surface)
+	ui.set_color("font_placeholder_color", "LineEdit", tokens.on_surface.lerp(tokens.surface, 0.30))
+	ui.set_color("caret_color", "LineEdit", tokens.on_surface)
 	ui.set_stylebox("panel", "PanelContainer",
 		_style(tokens.surface_container, tokens.outline_variant, 16, tokens.space_3))
 	ui.set_type_variation(&"CircuitTile", &"Button")

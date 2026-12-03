@@ -29,8 +29,8 @@ the native extension and its libraries are available.
 Select a tile and rotate, replace, or clear its trace. Tab moves between
 controls. Arrow keys move around the board, R rotates, and Ctrl+Z undoes an
 edit. Use the switch and the simulation controls to see which traces carry
-power. **Run tests** checks a fresh simulation with the switch open and
-closed and leaves the workbench's current simulation intact. The model
+power. **Run tests** runs the current scenario's cases in fresh
+simulations and leaves your manual playback intact. The model
 reports a short when traces directly connect the two battery terminals.
 
 ## Free Assembly
@@ -40,6 +40,24 @@ or a fan, gate, or sorter template. **Use current state for reset** records
 the machine's current inputs and starting position. **Save project** writes
 a local `.relay.json` file. **Open project** resumes the saved board and
 starts the machine paused. **Save copy** gives the project a fresh identity.
+
+## Custom Challenges
+
+1. Build a working circuit in Free Assembly. Choose **Custom Challenges**
+   and **Create from Free Assembly** to copy the board and capture its
+   solution.
+2. Edit the starter board, write a goal and an optional hint, and choose
+   which tiles to lock. Set the maximum number of editable copies for
+   any part you want to limit. Locked parts are outside those limits.
+3. Add timed inputs and expected machine states. In the sorter, add the
+   expected parcels and their chutes in exit order. Select **Add test
+   case** to keep that schedule. Each case starts a fresh simulation.
+4. Select **Validate reference and starter** to check that the solution
+   passes. Relay also reports whether the starter needs a repair.
+5. Select **Export challenge** and share the resulting
+   `.relay-challenge.json` file. Keep the reference circuit in a separate
+   Free Assembly save. Anyone with Relay can use **Open challenge** to
+   play, test, and replay the shared board.
 
 ## Design documents
 

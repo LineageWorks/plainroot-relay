@@ -496,9 +496,6 @@ msgstr "الملف كبير جدًا."
 msgid "This Relay file version is unsupported."
 msgstr "إصدار ملف Relay هذا غير مدعوم."
 
-msgid "The file is not a valid Relay project."
-msgstr "الملف ليس مشروع Relay صالحًا."
-
 msgid "Use a .relay.json file name."
 msgstr "استخدم اسم ملف ينتهي بـ .relay.json."
 
@@ -513,3 +510,222 @@ msgstr "قالب البوابة"
 
 msgid "Sorter template"
 msgstr "قالب الفارز"
+
+#, python-format
+msgid "%d ms · %s"
+msgstr "%d مللي ثانية · %s"
+
+#, python-format
+msgid "%d ms · %s = %s"
+msgstr "%d مللي ثانية · %s = %s"
+
+#, python-format
+msgid "%d–%d ms · %s · %s"
+msgstr "%d–%d مللي ثانية · %s · %s"
+
+msgid "Add a goal and at least one valid test case."
+msgstr "أضف هدفًا وحالة اختبار صالحة واحدة على الأقل."
+
+msgid "Add an expectation and keep each input and check within the timeout."
+msgstr "أضف نتيجة متوقعة واجعل توقيت كل إدخال وتحقّق ضمن مهلة الاختبار."
+
+msgid "Add assertion"
+msgstr "إضافة تحقّق"
+
+msgid "Add expected exit"
+msgstr "إضافة مخرج متوقّع"
+
+msgid "Add test case"
+msgstr "إضافة حالة اختبار"
+
+msgid "Add timed input"
+msgstr "إضافة إدخال موقّت"
+
+msgid "Belt speed"
+msgstr "سرعة السير"
+
+#, python-format
+msgid "Case %d"
+msgstr "الحالة %d"
+
+msgid "Case name"
+msgstr "اسم الحالة"
+
+msgid "Challenge authoring"
+msgstr "تأليف التحدي"
+
+msgid "Challenge exported."
+msgstr "تم تصدير التحدي."
+
+msgid "Challenge goal"
+msgstr "هدف التحدي"
+
+msgid "Challenge hint"
+msgstr "تلميح التحدي"
+
+msgid "Challenge opened."
+msgstr "تم فتح التحدي."
+
+msgid "Check type"
+msgstr "نوع التحقّق"
+
+msgid "Chute"
+msgstr "المخرج"
+
+msgid "Create a challenge from Free Assembly or open a challenge file."
+msgstr "أنشئ تحديًا من التجميع الحر أو افتح ملف تحدٍّ."
+
+msgid "Create from Free Assembly"
+msgstr "إنشاء من التجميع الحر"
+
+msgid "Create or open a Free Assembly project first."
+msgstr "أنشئ أو افتح مشروع تجميع حر أولًا."
+
+msgid "Custom Challenges"
+msgstr "تحديات مخصّصة"
+
+msgid "Discard this challenge draft?"
+msgstr "هل تريد تجاهل مسودة التحدي هذه؟"
+
+msgid "Drive direction"
+msgstr "اتجاه المحرّك"
+
+msgid "Export challenge"
+msgstr "تصدير التحدي"
+
+msgid "Fast"
+msgstr "سريع"
+
+msgid "Feed parcel"
+msgstr "إدخال طرد"
+
+msgid "From (ms)"
+msgstr "من (مللي ثانية)"
+
+msgid "Lock or unlock selected tile"
+msgstr "قفل الخلية المحددة أو فتح قفلها"
+
+msgid "Lower chute"
+msgstr "المخرج السفلي"
+
+msgid "Machine input"
+msgstr "إدخال الآلة"
+
+msgid "Maximum editable parts"
+msgstr "الحد الأقصى للقطع القابلة للتعديل"
+
+msgid "Never in state during window"
+msgstr "لا يبلغ الحالة خلال الفترة"
+
+msgid "No cases yet"
+msgstr "لا توجد حالات بعد"
+
+msgid "Observation"
+msgstr "ملاحظة"
+
+msgid "Off"
+msgstr "متوقف"
+
+msgid "On"
+msgstr "مشغّل"
+
+msgid "Open challenge"
+msgstr "فتح تحدٍّ"
+
+msgid "Parcel"
+msgstr "طرد"
+
+#, python-format
+msgid "Parcel %s → %s"
+msgstr "الطرد %s ← %s"
+
+msgid "Part to limit"
+msgstr "القطعة المراد تحديد عددها"
+
+msgid "Reaches state during window"
+msgstr "يبلغ الحالة خلال الفترة"
+
+msgid "Reference captured. Edit the starter board, then add a goal and checks."
+msgstr "تم حفظ الحل المرجعي. عدّل اللوحة الابتدائية ثم أضف هدفًا وعمليات تحقّق."
+
+msgid "Relay challenge"
+msgstr "تحدّي Relay"
+
+msgid "Remove last assertion"
+msgstr "إزالة آخر تحقّق"
+
+msgid "Remove last case"
+msgstr "إزالة آخر حالة"
+
+msgid "Remove last exit"
+msgstr "إزالة آخر مخرج"
+
+msgid "Remove last input"
+msgstr "إزالة آخر إدخال"
+
+msgid "Select a placed part to change its lock."
+msgstr "حدّد قطعة موضوعة لتغيير حالة قفلها."
+
+msgid "Set part limit"
+msgstr "تحديد حدّ القطع"
+
+msgid "Slow"
+msgstr "بطيء"
+
+msgid "Starting gate position"
+msgstr "موضع البوابة عند البدء"
+
+msgid "State at time"
+msgstr "الحالة في وقت محدّد"
+
+msgid "Test cases"
+msgstr "حالات الاختبار"
+
+msgid "The challenge has reached its case limit."
+msgstr "بلغ التحدي الحد الأقصى لعدد الحالات."
+
+msgid "The current board is now the private reference."
+msgstr "أصبحت اللوحة الحالية الآن الحل المرجعي الخاص."
+
+#, python-format
+msgid "The reference circuit failed: %s"
+msgstr "أخفقت الدائرة المرجعية في الاختبار: %s"
+
+msgid "The reference must respect the starter locks and part limits."
+msgstr "يجب أن يحترم الحل المرجعي خلايا البدء المقفلة وحدود القطع."
+
+msgid "The reference passes, but the starter already passes every test."
+msgstr "اجتاز الحل المرجعي الاختبارات، واجتازت اللوحة الابتدائية جميعها أيضًا."
+
+msgid "The reference passes. The starter needs a repair."
+msgstr "اجتاز الحل المرجعي الاختبارات. تحتاج اللوحة الابتدائية إلى إصلاح."
+
+msgid "The selected file is invalid for this Relay mode."
+msgstr "الملف المحدد غير صالح في وضع Relay هذا."
+
+msgid "The starter exceeds an editable part limit."
+msgstr "تتجاوز اللوحة الابتدائية حدًا للقطع القابلة للتعديل."
+
+msgid "Time (ms)"
+msgstr "الوقت (مللي ثانية)"
+
+msgid "Timeout (ms)"
+msgstr "المهلة (مللي ثانية)"
+
+msgid "To (ms)"
+msgstr "إلى (مللي ثانية)"
+
+msgid "Upper chute"
+msgstr "المخرج العلوي"
+
+msgid "Use a .relay-challenge.json file name."
+msgstr "استخدم اسم ملف ينتهي بـ .relay-challenge.json."
+
+msgid "Use this board as reference"
+msgstr "استخدام هذه اللوحة كحل مرجعي"
+
+msgid "Validate reference and starter"
+msgstr "فحص الحل واللوحة الابتدائية"
+
+msgid "Value"
+msgstr "القيمة"

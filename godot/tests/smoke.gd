@@ -1,5 +1,6 @@
 extends SceneTree
 
+const ChallengeStore = preload("res://challenge_store.gd")
 const ProjectStore = preload("res://project_store.gd")
 const Catalog = preload("res://scenarios.gd")
 const CaseRunner = preload("res://case_runner.gd")
@@ -19,6 +20,14 @@ func _exercise() -> void:
 	var workbench := WORKBENCH.instantiate()
 	root.add_child(workbench)
 	await process_frame
+	var import_path := OS.get_environment("PLAINROOT_RELAY_SMOKE_IMPORT")
+	if not import_path.is_empty():
+		_solve_import(workbench, import_path)
+		_check(workbench.picker.is_item_disabled(1), "import leaves a clean campaign untouched")
+		if failures == 0:
+			print("Plainroot Relay clean-profile challenge replay passed.")
+		quit(1 if failures else 0)
+		return
 	var circuit = workbench.circuit
 	var locale := TranslationServer.get_locale().get_slice("_", 0)
 	var translated_names := {
@@ -48,8 +57,33 @@ func _exercise() -> void:
 	_check(not workbench.test_results[1].passed, "starter cannot power the motor")
 	_check(circuit.tick == 0 and not circuit.inputs.switch_closed, "tests preserve manual playback")
 
-	workbench._select(SUPPLY_EDIT)
-	workbench._rotate()
+	root.size = Vector2i(1366, 768)
+	await process_frame
+	var supply: Button = workbench.cells[SUPPLY_EDIT]
+	var return_trace: Button = workbench.cells[RETURN_EDIT]
+	return_trace.grab_focus()
+	var scroll := workbench.page.get_parent() as ScrollContainer
+	scroll.ensure_control_visible(supply)
+	await process_frame
+	var motion := InputEventMouseMotion.new()
+	motion.position = supply.get_global_rect().get_center()
+	root.push_input(motion, true)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = supply.get_global_rect().get_center()
+	click.global_position = click.position
+	click.pressed = true
+	root.push_input(click, true)
+	click.pressed = false
+	root.push_input(click, true)
+	_check(workbench.selected == SUPPLY_EDIT, "pointer selects a board tile")
+	var supply_rotation: int = workbench.circuit.board[SUPPLY_EDIT][1]
+	var rotate := InputEventKey.new()
+	rotate.keycode = KEY_R
+	rotate.pressed = true
+	root.push_input(rotate, true)
+	_check(workbench.circuit.board[SUPPLY_EDIT][1] == (supply_rotation + 1) % 4,
+		"keyboard shortcut rotates the selected tile")
 	workbench._set_input(true, "switch_closed")
 	workbench._step_once()
 	_check(not circuit.fan_running, "a broken return prevents motion")
@@ -84,6 +118,7 @@ func _exercise() -> void:
 	workbench._edit([])
 	_check(circuit.board.has(Catalog.BATTERY), "source placement is locked")
 	var selection: Button = workbench.cells[SUPPLY_EDIT]
+	return_trace.grab_focus()
 	selection.grab_focus()
 	_check(workbench.selected == SUPPLY_EDIT, "keyboard focus selects a tile")
 	_check(not selection.focus_neighbor_left.is_empty(), "board uses directional focus")
@@ -100,6 +135,13 @@ func _exercise() -> void:
 	_exercise_gate_chapter(workbench)
 	_exercise_sorter_chapter(workbench)
 	_exercise_assembly(workbench)
+	_exercise_challenge(workbench)
+	workbench.size = Vector2(390, 844)
+	await process_frame
+	var editor_width: float = workbench.page.get_combined_minimum_size().x
+	_check(editor_width <= 390, "challenge editor fits at narrow width (needs %s px)" % editor_width)
+	_solve_import(workbench, "user://fan.relay-challenge.json")
+	_exercise_challenge_sequence(workbench)
 	workbench._pick_scenario(1)
 	workbench.free()
 	var resumed := WORKBENCH.instantiate()
@@ -287,6 +329,126 @@ func _exercise_assembly(workbench: Control) -> void:
 	_check(ProjectStore.write_document(invalid_path, invalid_data).is_empty(), "invalid fixture written")
 	_check(ProjectStore.load_project(invalid_path).error == "invalid", "unknown parts fail")
 	_check(FileAccess.get_file_as_string(path) == saved_text, "failed loads preserve saved files")
+
+
+func _exercise_challenge(workbench: Control) -> void:
+	workbench._new_project(1)
+	workbench._new_challenge()
+	var draft: Dictionary = workbench.challenge_draft
+	draft.goal = "Repair the fan circuit."
+	draft.hint = "Look at the supply trace."
+	draft.limits.straight = 8
+	workbench._select(Catalog.BATTERY)
+	workbench._toggle_challenge_lock()
+	workbench._select(Vector2i(1, 1))
+	workbench._toggle_challenge_lock()
+	workbench._select(SUPPLY_EDIT)
+	var solution: Array = draft.reference[SUPPLY_EDIT]
+	_check(solution == ["straight", 0], "reference starts with a horizontal supply trace")
+	workbench._edit([])
+
+	var form = workbench.challenge_editor
+	form.case_name.text = "Close switch"
+	form.input_value.select(1)
+	form._add_event()
+	form.observation_value.select(1)
+	form._add_check()
+	form._add_case()
+	form.case_name.text = "Open switch"
+	form.observation_value.select(0)
+	form._add_check()
+	form._add_case()
+	_check(draft.cases.size() == 2, "author form creates two timed cases")
+	_check(workbench._validate_challenge_draft(), "working reference validates against the authored cases")
+	_check(form.status.text == workbench.tr("The reference passes. The starter needs a repair."),
+		"author can see the starter needs repair")
+	draft.limits.straight = 0
+	_check(not workbench._validate_challenge_draft(), "a reference that exceeds a part cap cannot be exported")
+	draft.limits.straight = 8
+
+	var path := "user://fan.relay-challenge.json"
+	workbench.file_operation = "export-challenge"
+	workbench._file_selected(path)
+	var saved := ProjectStore.read_document(path)
+	_check(saved.has("data") and not saved.data.has("reference"), "export includes only the playable challenge")
+	if not saved.has("data"):
+		return
+	var external_path := OS.get_environment("PLAINROOT_RELAY_SMOKE_EXPORT")
+	if not external_path.is_empty():
+		_check(ChallengeStore.save_challenge(external_path, draft).is_empty(), "wrote cross-profile challenge")
+
+	var invalid_path := "user://invalid.relay-challenge.json"
+	var invalid: Dictionary = saved.data.duplicate(true)
+	invalid.cases[0].events[0].time_ms = 21
+	_check(ProjectStore.write_document(invalid_path, invalid).is_empty(), "wrote invalid timing fixture")
+	_check(ChallengeStore.load_challenge(invalid_path).get("error") == "invalid", "rejects off-tick events")
+	invalid = saved.data.duplicate(true)
+	invalid.cases[0].events.append(invalid.cases[0].events[0])
+	_check(ProjectStore.write_document(invalid_path, invalid).is_empty(), "wrote duplicate input fixture")
+	_check(ChallengeStore.load_challenge(invalid_path).get("error") == "invalid", "rejects conflicting timed inputs")
+	invalid = saved.data.duplicate(true)
+	invalid.locked.append([SUPPLY_EDIT.x, SUPPLY_EDIT.y])
+	_check(ProjectStore.write_document(invalid_path, invalid).is_empty(), "wrote missing lock fixture")
+	_check(ChallengeStore.load_challenge(invalid_path).get("error") == "invalid", "rejects a lock on an empty tile")
+	invalid = saved.data.duplicate(true)
+	invalid.cases[0].assertions[0].signal = "invalid signal"
+	_check(ProjectStore.write_document(invalid_path, invalid).is_empty(), "wrote unknown signal fixture")
+	_check(ChallengeStore.load_challenge(invalid_path).get("error") == "invalid", "rejects unknown observations")
+	invalid = saved.data.duplicate(true)
+	invalid.version = 2
+	_check(ProjectStore.write_document(invalid_path, invalid).is_empty(), "wrote unsupported version fixture")
+	_check(ChallengeStore.load_challenge(invalid_path).get("error") == "version", "rejects unsupported challenge versions")
+	var file := FileAccess.open(invalid_path, FileAccess.WRITE)
+	file.store_string('{"format":"plainroot-relay-challenge",')
+	file.close()
+	_check(ChallengeStore.load_challenge(invalid_path).get("error") == "invalid", "rejects truncated challenges")
+	file = FileAccess.open(invalid_path, FileAccess.WRITE)
+	file.store_string("x".repeat(ProjectStore.MAX_BYTES + 1))
+	file.close()
+	_check(ChallengeStore.load_challenge(invalid_path).get("error") == "large", "rejects oversized challenges")
+
+
+func _solve_import(workbench: Control, path: String) -> void:
+	var imported := ChallengeStore.load_challenge(path)
+	_check(imported.has("challenge"), "imported the exported challenge")
+	if not imported.has("challenge"):
+		return
+	workbench._open_challenge(imported.challenge)
+	_check(workbench.scenario.mode == "challenge-play", "import opens a playable challenge")
+	workbench._run_tests()
+	_check(not workbench._passed(workbench.test_results), "imported starter still fails")
+	workbench._select(Catalog.BATTERY)
+	workbench._edit([])
+	_check(workbench.circuit.board.has(Catalog.BATTERY), "import preserves board locks")
+	workbench._select(SUPPLY_EDIT)
+	workbench._edit(["straight", 0])
+	var empty := Vector2i(0, 0)
+	workbench._select(empty)
+	workbench._edit(["straight", 0])
+	_check(not workbench.circuit.board.has(empty), "import enforces the editable part limit")
+	workbench._run_tests()
+	_check(workbench._passed(workbench.test_results), "independent repair passes imported tests")
+	workbench._reset_board()
+	workbench._run_tests()
+	_check(not workbench._passed(workbench.test_results), "challenge can be replayed")
+
+
+func _exercise_challenge_sequence(workbench: Control) -> void:
+	workbench._new_project(3)
+	workbench._new_challenge()
+	var draft: Dictionary = workbench.challenge_draft
+	draft.goal = "Track the marked parcel."
+	workbench.challenge_editor._add_event()
+	workbench.challenge_editor.expected_exits.append({"id": 1, "parcel": "A", "chute": "upper"})
+	workbench.challenge_editor._add_case()
+	var path := "user://sorter.relay-challenge.json"
+	_check(ChallengeStore.save_challenge(path, draft).is_empty(), "exported sorter exit sequence")
+	var imported := ChallengeStore.load_challenge(path)
+	_check(imported.has("challenge"), "imported sorter exit sequence")
+	if imported.has("challenge"):
+		var data: Dictionary = imported.challenge
+		_check(workbench._passed(CaseRunner.run(data.board, data.cases, data)),
+			"round-trip exit sequence keeps exact parcel identity and timing")
 
 
 func _check(result: bool, description: String) -> void:

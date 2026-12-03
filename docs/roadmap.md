@@ -8,7 +8,8 @@ for each machine. There is no time pressure on editing.
 **Current build.** All nine fan, gate, and sorter scenarios are playable,
 with hints, optional targets, saved progression, and a fixed-step test runner.
 Free Assembly supports templates and local project save, load, and duplication.
-Relay follows the Plainroot system theme and ships in English, German,
+Custom Challenges supports constrained starter boards, timed machine tests,
+reference validation, and local sharing. Relay follows the Plainroot system theme and ships in English, German,
 Russian, Arabic, and Hebrew.
 
 ## Delivery order
@@ -24,15 +25,6 @@ Russian, Arabic, and Hebrew.
 See the [campaign specifications](campaign.md) for the nine puzzles and
 the [game and implementation plan](game-plan.md) for the workbench, simulator,
 and project formats.
-
-## Next implementation milestone
-
-1. Let an author copy a Free Assembly design, make a starter board, and
-   specify locked tiles and available parts.
-2. Add an editor for timed inputs, initial state, observations, and parcel
-   exit sequences. Check a draft against its private reference circuit.
-3. Verify exporting the starter and tests, importing in a fresh profile,
-   and solving the imported challenge.
 
 ## Release checks
 
@@ -50,5 +42,10 @@ and project formats.
 - Exercise interrupted saves, corrupted files, version rejection, and a
   challenge import under a fresh local profile.
 
-Later machine ideas include a tank and pump with two thresholds and dry-run
-protection, and an assembly line with position sensors and sequencing.
+## After the first release
+
+- Add a tank and pump chapter with upper and lower thresholds and dry-run
+  protection.
+- Explore an assembly line with position sensors and sequencing.
+- Extend the challenge editor with editable saved drafts and changes to
+  individual inputs and assertions in existing cases.

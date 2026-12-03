@@ -496,9 +496,6 @@ msgstr "Файл слишком большой."
 msgid "This Relay file version is unsupported."
 msgstr "Эта версия файла Relay не поддерживается."
 
-msgid "The file is not a valid Relay project."
-msgstr "Файл не является допустимым проектом Relay."
-
 msgid "Use a .relay.json file name."
 msgstr "Используйте имя файла с расширением .relay.json."
 
@@ -513,3 +510,222 @@ msgstr "Шаблон ворот"
 
 msgid "Sorter template"
 msgstr "Шаблон сортировщика"
+
+#, python-format
+msgid "%d ms · %s"
+msgstr "%d мс · %s"
+
+#, python-format
+msgid "%d ms · %s = %s"
+msgstr "%d мс · %s = %s"
+
+#, python-format
+msgid "%d–%d ms · %s · %s"
+msgstr "%d–%d мс · %s · %s"
+
+msgid "Add a goal and at least one valid test case."
+msgstr "Добавьте цель и хотя бы один допустимый тест."
+
+msgid "Add an expectation and keep each input and check within the timeout."
+msgstr "Добавьте ожидаемый результат. Все события и проверки должны укладываться в заданное время."
+
+msgid "Add assertion"
+msgstr "Добавить проверку"
+
+msgid "Add expected exit"
+msgstr "Добавить ожидаемый выход"
+
+msgid "Add test case"
+msgstr "Добавить тест"
+
+msgid "Add timed input"
+msgstr "Добавить событие по времени"
+
+msgid "Belt speed"
+msgstr "Скорость ленты"
+
+#, python-format
+msgid "Case %d"
+msgstr "Тест %d"
+
+msgid "Case name"
+msgstr "Название теста"
+
+msgid "Challenge authoring"
+msgstr "Редактор задач"
+
+msgid "Challenge exported."
+msgstr "Задача экспортирована."
+
+msgid "Challenge goal"
+msgstr "Цель задачи"
+
+msgid "Challenge hint"
+msgstr "Подсказка к задаче"
+
+msgid "Challenge opened."
+msgstr "Задача открыта."
+
+msgid "Check type"
+msgstr "Тип проверки"
+
+msgid "Chute"
+msgstr "Лоток"
+
+msgid "Create a challenge from Free Assembly or open a challenge file."
+msgstr "Создайте задачу из проекта свободной сборки или откройте файл задачи."
+
+msgid "Create from Free Assembly"
+msgstr "Создать из свободной сборки"
+
+msgid "Create or open a Free Assembly project first."
+msgstr "Сначала создайте или откройте проект свободной сборки."
+
+msgid "Custom Challenges"
+msgstr "Свои задачи"
+
+msgid "Discard this challenge draft?"
+msgstr "Удалить черновик задачи?"
+
+msgid "Drive direction"
+msgstr "Направление привода"
+
+msgid "Export challenge"
+msgstr "Экспортировать задачу"
+
+msgid "Fast"
+msgstr "Быстро"
+
+msgid "Feed parcel"
+msgstr "Подать посылку"
+
+msgid "From (ms)"
+msgstr "От (мс)"
+
+msgid "Lock or unlock selected tile"
+msgstr "Закрепить/освободить клетку"
+
+msgid "Lower chute"
+msgstr "Нижний лоток"
+
+msgid "Machine input"
+msgstr "Вход машины"
+
+msgid "Maximum editable parts"
+msgstr "Предел для незакреплённых деталей"
+
+msgid "Never in state during window"
+msgstr "Не возникает за интервал"
+
+msgid "No cases yet"
+msgstr "Тестов пока нет"
+
+msgid "Observation"
+msgstr "Наблюдение"
+
+msgid "Off"
+msgstr "Выкл."
+
+msgid "On"
+msgstr "Вкл."
+
+msgid "Open challenge"
+msgstr "Открыть задачу"
+
+msgid "Parcel"
+msgstr "Посылка"
+
+#, python-format
+msgid "Parcel %s → %s"
+msgstr "Посылка %s → %s"
+
+msgid "Part to limit"
+msgstr "Ограничиваемая деталь"
+
+msgid "Reaches state during window"
+msgstr "Возникает за интервал"
+
+msgid "Reference captured. Edit the starter board, then add a goal and checks."
+msgstr "Эталон сохранён. Измените начальную схему и добавьте цель и проверки."
+
+msgid "Relay challenge"
+msgstr "Задача Relay"
+
+msgid "Remove last assertion"
+msgstr "Убрать последнюю проверку"
+
+msgid "Remove last case"
+msgstr "Убрать последний тест"
+
+msgid "Remove last exit"
+msgstr "Убрать последний выход"
+
+msgid "Remove last input"
+msgstr "Убрать последнее событие"
+
+msgid "Select a placed part to change its lock."
+msgstr "Выберите установленную деталь, чтобы закрепить или освободить её."
+
+msgid "Set part limit"
+msgstr "Задать предел для детали"
+
+msgid "Slow"
+msgstr "Медленно"
+
+msgid "Starting gate position"
+msgstr "Начальное положение ворот"
+
+msgid "State at time"
+msgstr "В заданное время"
+
+msgid "Test cases"
+msgstr "Тесты"
+
+msgid "The challenge has reached its case limit."
+msgstr "Достигнут предел числа тестов."
+
+msgid "The current board is now the private reference."
+msgstr "Текущая схема сохранена как закрытый эталон."
+
+#, python-format
+msgid "The reference circuit failed: %s"
+msgstr "Эталонная схема не прошла тест: %s"
+
+msgid "The reference must respect the starter locks and part limits."
+msgstr "Эталон должен сохранять закреплённые клетки и соблюдать ограничения на детали."
+
+msgid "The reference passes, but the starter already passes every test."
+msgstr "Эталон проходит тесты. Начальная схема уже проходит их все."
+
+msgid "The reference passes. The starter needs a repair."
+msgstr "Эталон проходит тесты. Начальную схему нужно исправить."
+
+msgid "The selected file is invalid for this Relay mode."
+msgstr "Выбранный файл недопустим для этого режима Relay."
+
+msgid "The starter exceeds an editable part limit."
+msgstr "В начальной схеме превышен предел для незакреплённых деталей."
+
+msgid "Time (ms)"
+msgstr "Время (мс)"
+
+msgid "Timeout (ms)"
+msgstr "Предел времени (мс)"
+
+msgid "To (ms)"
+msgstr "До (мс)"
+
+msgid "Upper chute"
+msgstr "Верхний лоток"
+
+msgid "Use a .relay-challenge.json file name."
+msgstr "Используйте имя файла с окончанием .relay-challenge.json."
+
+msgid "Use this board as reference"
+msgstr "Сделать схему эталоном"
+
+msgid "Validate reference and starter"
+msgstr "Проверить эталон и начальную схему"
+
+msgid "Value"
+msgstr "Значение"

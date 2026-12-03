@@ -496,9 +496,6 @@ msgstr "הקובץ גדול מדי."
 msgid "This Relay file version is unsupported."
 msgstr "גרסת הקובץ הזו של Relay אינה נתמכת."
 
-msgid "The file is not a valid Relay project."
-msgstr "הקובץ אינו פרויקט Relay תקין."
-
 msgid "Use a .relay.json file name."
 msgstr "השתמשו בשם קובץ שמסתיים ב־.relay.json."
 
@@ -513,3 +510,222 @@ msgstr "תבנית שער"
 
 msgid "Sorter template"
 msgstr "תבנית ממיין"
+
+#, python-format
+msgid "%d ms · %s"
+msgstr "%d מ״ש · %s"
+
+#, python-format
+msgid "%d ms · %s = %s"
+msgstr "%d מ״ש · %s = %s"
+
+#, python-format
+msgid "%d–%d ms · %s · %s"
+msgstr "%d–%d מ״ש · %s · %s"
+
+msgid "Add a goal and at least one valid test case."
+msgstr "יש להוסיף מטרה ומקרה בדיקה תקין אחד לפחות."
+
+msgid "Add an expectation and keep each input and check within the timeout."
+msgstr "יש להוסיף תוצאה צפויה ולהגדיר את זמני הקלט והבדיקות בתוך הזמן שהוקצב."
+
+msgid "Add assertion"
+msgstr "הוספת בדיקה"
+
+msgid "Add expected exit"
+msgstr "הוספת יציאה צפויה"
+
+msgid "Add test case"
+msgstr "הוספת מקרה בדיקה"
+
+msgid "Add timed input"
+msgstr "הוספת קלט מתוזמן"
+
+msgid "Belt speed"
+msgstr "מהירות המסוע"
+
+#, python-format
+msgid "Case %d"
+msgstr "מקרה %d"
+
+msgid "Case name"
+msgstr "שם מקרה הבדיקה"
+
+msgid "Challenge authoring"
+msgstr "עריכת אתגר"
+
+msgid "Challenge exported."
+msgstr "האתגר יוצא."
+
+msgid "Challenge goal"
+msgstr "מטרת האתגר"
+
+msgid "Challenge hint"
+msgstr "רמז לאתגר"
+
+msgid "Challenge opened."
+msgstr "האתגר נפתח."
+
+msgid "Check type"
+msgstr "סוג הבדיקה"
+
+msgid "Chute"
+msgstr "מגלשה"
+
+msgid "Create a challenge from Free Assembly or open a challenge file."
+msgstr "אפשר ליצור אתגר מהרכבה חופשית או לפתוח קובץ אתגר."
+
+msgid "Create from Free Assembly"
+msgstr "יצירה מהרכבה חופשית"
+
+msgid "Create or open a Free Assembly project first."
+msgstr "תחילה יש ליצור או לפתוח מיזם בהרכבה חופשית."
+
+msgid "Custom Challenges"
+msgstr "אתגרים מותאמים"
+
+msgid "Discard this challenge draft?"
+msgstr "לוותר על טיוטת האתגר?"
+
+msgid "Drive direction"
+msgstr "כיוון ההנעה"
+
+msgid "Export challenge"
+msgstr "ייצוא אתגר"
+
+msgid "Fast"
+msgstr "מהיר"
+
+msgid "Feed parcel"
+msgstr "הזנת חבילה"
+
+msgid "From (ms)"
+msgstr "מ־ (מ״ש)"
+
+msgid "Lock or unlock selected tile"
+msgstr "נעילה או שחרור של המשבצת שנבחרה"
+
+msgid "Lower chute"
+msgstr "מגלשה תחתונה"
+
+msgid "Machine input"
+msgstr "קלט המכונה"
+
+msgid "Maximum editable parts"
+msgstr "מספר מרבי של חלקים הניתנים לעריכה"
+
+msgid "Never in state during window"
+msgstr "לא מגיע למצב בפרק הזמן"
+
+msgid "No cases yet"
+msgstr "אין עדיין מקרי בדיקה"
+
+msgid "Observation"
+msgstr "תצפית"
+
+msgid "Off"
+msgstr "כבוי"
+
+msgid "On"
+msgstr "פועל"
+
+msgid "Open challenge"
+msgstr "פתיחת אתגר"
+
+msgid "Parcel"
+msgstr "חבילה"
+
+#, python-format
+msgid "Parcel %s → %s"
+msgstr "חבילה %s ← %s"
+
+msgid "Part to limit"
+msgstr "חלק להגבלה"
+
+msgid "Reaches state during window"
+msgstr "מגיע למצב בפרק הזמן"
+
+msgid "Reference captured. Edit the starter board, then add a goal and checks."
+msgstr "פתרון הייחוס נשמר. יש לערוך את לוח הפתיחה ואז להוסיף מטרה ובדיקות."
+
+msgid "Relay challenge"
+msgstr "אתגר Relay"
+
+msgid "Remove last assertion"
+msgstr "הסרת הבדיקה האחרונה"
+
+msgid "Remove last case"
+msgstr "הסרת מקרה הבדיקה האחרון"
+
+msgid "Remove last exit"
+msgstr "הסרת היציאה האחרונה"
+
+msgid "Remove last input"
+msgstr "הסרת הקלט האחרון"
+
+msgid "Select a placed part to change its lock."
+msgstr "יש לבחור חלק שהונח כדי לשנות את מצב הנעילה שלו."
+
+msgid "Set part limit"
+msgstr "קביעת מגבלת חלקים"
+
+msgid "Slow"
+msgstr "איטי"
+
+msgid "Starting gate position"
+msgstr "מיקום התחלתי של השער"
+
+msgid "State at time"
+msgstr "מצב במועד שנקבע"
+
+msgid "Test cases"
+msgstr "מקרי בדיקה"
+
+msgid "The challenge has reached its case limit."
+msgstr "האתגר הגיע למספר המרבי של מקרי בדיקה."
+
+msgid "The current board is now the private reference."
+msgstr "הלוח הנוכחי נשמר כפתרון הייחוס הפרטי."
+
+#, python-format
+msgid "The reference circuit failed: %s"
+msgstr "מעגל הייחוס נכשל בבדיקה: %s"
+
+msgid "The reference must respect the starter locks and part limits."
+msgstr "על פתרון הייחוס לשמור על נעילות הפתיחה ומגבלות החלקים."
+
+msgid "The reference passes, but the starter already passes every test."
+msgstr "פתרון הייחוס עובר את הבדיקות, וגם לוח הפתיחה כבר עובר את כולן."
+
+msgid "The reference passes. The starter needs a repair."
+msgstr "פתרון הייחוס עובר את הבדיקות. לוח הפתיחה זקוק לתיקון."
+
+msgid "The selected file is invalid for this Relay mode."
+msgstr "הקובץ שנבחר אינו תקין במצב זה של Relay."
+
+msgid "The starter exceeds an editable part limit."
+msgstr "לוח הפתיחה חורג ממגבלת החלקים הניתנים לעריכה."
+
+msgid "Time (ms)"
+msgstr "זמן (מ״ש)"
+
+msgid "Timeout (ms)"
+msgstr "זמן מרבי (מ״ש)"
+
+msgid "To (ms)"
+msgstr "עד (מ״ש)"
+
+msgid "Upper chute"
+msgstr "מגלשה עליונה"
+
+msgid "Use a .relay-challenge.json file name."
+msgstr "יש להשתמש בשם קובץ המסתיים ב־‎.relay-challenge.json."
+
+msgid "Use this board as reference"
+msgstr "שימוש בלוח כפתרון ייחוס"
+
+msgid "Validate reference and starter"
+msgstr "בדיקת פתרון הייחוס ולוח הפתיחה"
+
+msgid "Value"
+msgstr "ערך"
