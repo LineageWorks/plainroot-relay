@@ -30,7 +30,14 @@ power. **Run tests** checks a fresh simulation with the switch open and
 closed and leaves the workbench's current simulation intact. The model
 reports a short when traces directly connect the two battery terminals.
 
-The archive's [game plan](reference/docs/game-plan.md), [implementation
-guide](reference/docs/implementation-guide.md), and [gate test
-example](reference/docs/gate-reopen.example.json) describe later work. The
-[asset manifest](reference/assets.json) catalogs the full starter pack.
+## Design documents
+
+- [Roadmap](docs/roadmap.md) for milestones and release checks.
+- [Campaign specifications](docs/campaign.md) for the nine puzzles, their
+  starter boards, reference solutions, hints, and acceptance cases.
+- [Game and implementation plan](docs/game-plan.md) for the workbench,
+  simulation, Free Assembly, and Custom Challenges.
+
+The starter archive's [original proposal](reference/docs/game-plan.md),
+[implementation notes](reference/docs/implementation-guide.md), and
+[asset manifest](reference/assets.json) are kept as references.
