@@ -1,0 +1,175 @@
+{
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "sprites": {
+    "board-cell": {
+      "width": 64,
+      "height": 64
+    },
+    "trace-straight-idle": {
+      "width": 64,
+      "height": 64
+    },
+    "trace-straight-live": {
+      "width": 64,
+      "height": 64
+    },
+    "trace-elbow-idle": {
+      "width": 64,
+      "height": 64
+    },
+    "trace-elbow-live": {
+      "width": 64,
+      "height": 64
+    },
+    "trace-junction-idle": {
+      "width": 64,
+      "height": 64
+    },
+    "trace-junction-live": {
+      "width": 64,
+      "height": 64
+    },
+    "part-battery": {
+      "width": 64,
+      "height": 64
+    },
+    "part-switch": {
+      "width": 64,
+      "height": 64
+    },
+    "part-diode": {
+      "width": 64,
+      "height": 64
+    },
+    "part-resistor": {
+      "width": 64,
+      "height": 64
+    },
+    "part-capacitor": {
+      "width": 64,
+      "height": 64
+    },
+    "part-temperature-sensor": {
+      "width": 64,
+      "height": 64
+    },
+    "part-optical-sensor": {
+      "width": 64,
+      "height": 64
+    },
+    "part-limit-switch": {
+      "width": 64,
+      "height": 64
+    },
+    "part-comparator": {
+      "width": 64,
+      "height": 64
+    },
+    "part-transistor": {
+      "width": 64,
+      "height": 64
+    },
+    "part-motor-driver": {
+      "width": 64,
+      "height": 64
+    },
+    "part-relay": {
+      "width": 64,
+      "height": 64
+    },
+    "part-solenoid": {
+      "width": 64,
+      "height": 64
+    },
+    "part-motor": {
+      "width": 64,
+      "height": 64
+    },
+    "socket-idle": {
+      "width": 64,
+      "height": 64
+    },
+    "socket-live": {
+      "width": 64,
+      "height": 64
+    },
+    "fan-off": {
+      "width": 320,
+      "height": 160
+    },
+    "fan-on": {
+      "width": 320,
+      "height": 160
+    },
+    "gate-closed": {
+      "width": 320,
+      "height": 160
+    },
+    "gate-mid": {
+      "width": 320,
+      "height": 160
+    },
+    "gate-open": {
+      "width": 320,
+      "height": 160
+    },
+    "sorter-left": {
+      "width": 320,
+      "height": 160
+    },
+    "sorter-center": {
+      "width": 320,
+      "height": 160
+    },
+    "sorter-right": {
+      "width": 320,
+      "height": 160
+    },
+    "parcel-a": {
+      "width": 24,
+      "height": 24
+    },
+    "parcel-b": {
+      "width": 24,
+      "height": 24
+    },
+    "launcher": {
+      "width": 64,
+      "height": 64
+    }
+  },
+  "tracePortsAtZero": {
+    "straight": [
+      "west",
+      "east"
+    ],
+    "elbow": [
+      "west",
+      "north"
+    ],
+    "junction": [
+      "west",
+      "east",
+      "north"
+    ]
+  },
+  "machineStates": {
+    "fan": [
+      "off",
+      "on"
+    ],
+    "gate": [
+      "closed",
+      "mid",
+      "open"
+    ],
+    "sorter": [
+      "left",
+      "center",
+      "right"
+    ]
+  }
+}

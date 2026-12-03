@@ -1,0 +1,139 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Plainroot Relay 0.1.0\n"
+"PO-Revision-Date: 2026-12-03 00:00+0000\n"
+"Last-Translator: Lineage Works\n"
+"Language-Team: ar\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Plainroot Relay"
+msgstr "Plainroot Relay"
+
+msgid "Fan Bench"
+msgstr "منضدة اختبار المروحة"
+
+msgid "Complete the circuit so the fan runs only when the switch is closed."
+msgstr "أكمل الدارة بحيث تعمل المروحة فقط عند إغلاق المفتاح."
+
+msgid "Circuit board"
+msgstr "لوحة الدارة"
+
+msgid "Select a tile. Rotate it or choose a trace from the tray."
+msgstr "حدّد خانة ثم دوّرها أو اختر مسارًا من قائمة القطع."
+
+msgid "Clear tile"
+msgstr "إفراغ الخانة"
+
+msgid "Rotate"
+msgstr "تدوير"
+
+msgid "Undo"
+msgstr "تراجع"
+
+msgid "Reset board"
+msgstr "إعادة ضبط اللوحة"
+
+msgid "Use Tab and the arrow keys to move. Press R to rotate or Ctrl+Z to undo."
+msgstr "تنقّل بمفتاح Tab والأسهم. اضغط R للتدوير أو Ctrl+Z للتراجع."
+
+msgid "Cooling fan"
+msgstr "مروحة التبريد"
+
+msgid "Close switch"
+msgstr "إغلاق المفتاح"
+
+msgid "Step"
+msgstr "خطوة واحدة"
+
+msgid "Reset simulation"
+msgstr "إعادة ضبط المحاكاة"
+
+msgid "Run tests"
+msgstr "تشغيل الاختبارات"
+
+msgid "Check the fan with the switch open and closed."
+msgstr "اختبر المروحة والمفتاح مفتوح ثم مغلق."
+
+msgid "This model uses an ideal switch and motor. A motor needs a complete path to both battery terminals."
+msgstr "يستخدم هذا النموذج مفتاحًا ومحركًا مثاليين. يحتاج المحرك إلى مسار متصل يصل إلى طرفي البطارية."
+
+msgid "Switch closed"
+msgstr "المفتاح مغلق"
+
+msgid "Switch open"
+msgstr "المفتاح مفتوح"
+
+msgid "Pass"
+msgstr "نجح"
+
+msgid "Fail"
+msgstr "فشل"
+
+msgid "Short circuit"
+msgstr "قصر كهربائي"
+
+#, python-format
+msgid "%s — %s"
+msgstr "%s — %s"
+
+#, python-format
+msgid "At %d ms: expected %s, got %s."
+msgstr "عند %d مللي ثانية: المتوقع «%s»، والنتيجة «%s»."
+
+#, python-format
+msgid "Selected tile: %s"
+msgstr "الخانة المحددة: %s"
+
+#, python-format
+msgid "Fixed tile: %s"
+msgstr "خانة ثابتة: %s"
+
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+msgid "Run"
+msgstr "تشغيل"
+
+#, python-format
+msgid "%s, powered"
+msgstr "%s، تحت الجهد"
+
+#, python-format
+msgid "Row %d, column %d: %s"
+msgstr "صف %d، عمود %d: %s"
+
+msgid "Dark theme"
+msgstr "مظهر داكن"
+
+msgid "Light theme"
+msgstr "مظهر فاتح"
+
+msgid "Battery"
+msgstr "بطارية"
+
+msgid "Switch"
+msgstr "مفتاح"
+
+msgid "Motor"
+msgstr "محرك"
+
+msgid "Straight trace"
+msgstr "مسار مستقيم"
+
+msgid "Elbow trace"
+msgstr "مسار منعطف"
+
+msgid "Junction"
+msgstr "تفرّع"
+
+msgid "Empty tile"
+msgstr "خانة فارغة"
+
+msgid "Fan running"
+msgstr "المروحة تعمل"
+
+msgid "Fan stopped"
+msgstr "المروحة متوقفة"

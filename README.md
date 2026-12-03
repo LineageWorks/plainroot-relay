@@ -1,0 +1,30 @@
+# Plainroot Relay
+
+Relay is a Godot puzzle game about building and testing circuits that control
+small machines. The first playable scenario, Fan Bench, uses the circuit tile
+art and cooling fan from the Relay starter archive. The rules run on a fixed
+20 ms tick. Both the workbench and the headless checks use the same circuit
+model.
+
+```sh
+just run-relay
+just --set locale he run-relay
+just test-relay
+just stage-relay
+```
+
+Run these commands from the Games root. Relay uses the workspace Godot
+toolchain and Godot's gettext catalogs. It can also be opened directly from
+`godot/project.godot`.
+
+Select a tile and rotate, replace, or clear its trace. Tab moves between
+controls. Arrow keys move around the board, R rotates, and Ctrl+Z undoes an
+edit. Use the switch and the simulation controls to see which traces carry
+power. **Run tests** checks a fresh simulation with the switch open and
+closed and leaves the workbench's current simulation intact. The model
+reports a short when traces directly connect the two battery terminals.
+
+The archive's [game plan](reference/docs/game-plan.md), [implementation
+guide](reference/docs/implementation-guide.md), and [gate test
+example](reference/docs/gate-reopen.example.json) describe later work. The
+[asset manifest](reference/assets.json) catalogs the full starter pack.

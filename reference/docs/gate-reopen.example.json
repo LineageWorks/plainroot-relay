@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "gate-reopen",
+  "machine": "sliding-gate",
+  "tickMs": 20,
+  "goal": "Close the gate when clear. Reopen it if an obstacle appears during closing.",
+  "cases": [
+    {
+      "id": "clear",
+      "initial": {"gatePosition": 1, "obstacle": false},
+      "events": [{"timeMs": 100, "input": "closeButton", "value": true}, {"timeMs": 200, "input": "closeButton", "value": false}],
+      "assertions": [{"kind": "reaches", "signal": "closedLimit", "value": true, "byMs": 3200}],
+      "timeoutMs": 3600
+    },
+    {
+      "id": "obstacle-mid-close",
+      "initial": {"gatePosition": 1, "obstacle": false},
+      "events": [{"timeMs": 100, "input": "closeButton", "value": true}, {"timeMs": 200, "input": "closeButton", "value": false}, {"timeMs": 700, "input": "obstacle", "value": true}],
+      "assertions": [
+        {"kind": "at", "signal": "driveDirection", "value": "close", "timeMs": 680},
+        {"kind": "never", "signal": "driveDirection", "value": "close", "fromMs": 800, "toMs": 3400},
+        {"kind": "reaches", "signal": "openLimit", "value": true, "fromMs": 720, "byMs": 3200},
+        {"kind": "at", "signal": "driveDirection", "value": "stop", "timeMs": 3400}
+      ],
+      "timeoutMs": 3600
+    }
+  ]
+}
