@@ -1,10 +1,11 @@
 # Plainroot Relay
 
 Relay is a Godot puzzle game about building and testing circuits that control
-small machines. The first playable scenario, Fan Bench, uses the circuit tile
-art and cooling fan from the Relay starter archive. The rules run on a fixed
-20 ms tick. Both the workbench and the headless checks use the same circuit
-model.
+small machines. The playable fan chapter covers circuit continuity in Fan
+Bench, automation in Warm Workshop, and diode polarity in Backward Fan.
+Pass the required tests to unlock the next scenario. Relay remembers
+completed levels and the last selected scenario locally. Manual play and
+the headless checks use the same circuit model on a fixed 20 ms tick.
 
 ```sh
 just run-relay

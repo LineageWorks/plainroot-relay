@@ -54,12 +54,6 @@ msgstr "Сбросить симуляцию"
 msgid "Run tests"
 msgstr "Запустить проверки"
 
-msgid "Check the fan with the switch open and closed."
-msgstr "Проверьте вентилятор с разомкнутым и замкнутым выключателем."
-
-msgid "This model uses an ideal switch and motor. A motor needs a complete path to both battery terminals."
-msgstr "В модели выключатель и двигатель идеализированы. Двигателю нужна непрерывная цепь до обеих клемм батареи."
-
 msgid "Switch closed"
 msgstr "Выключатель замкнут"
 
@@ -131,3 +125,94 @@ msgstr "Вентилятор работает"
 
 msgid "Fan stopped"
 msgstr "Вентилятор остановлен"
+
+msgid "Scenario"
+msgstr "Сценарий"
+
+msgid "Hint"
+msgstr "Подсказка"
+
+msgid "Close the switch and follow the supply path. Then check the return from the motor."
+msgstr "Замкните выключатель и проследите цепь питания. Затем проверьте обратный путь от двигателя."
+
+msgid "Warm Workshop"
+msgstr "Тёплая мастерская"
+
+msgid "Connect the temperature sensor and comparator so the fan runs when the workshop is warm."
+msgstr "Подключите датчик температуры и компаратор, чтобы вентилятор включался в тёплой мастерской."
+
+msgid "Place the sensor and comparator in the signal row. Connect the sensor to the comparator and the comparator to the fan driver."
+msgstr "Разместите датчик и компаратор в сигнальном ряду. Соедините датчик с компаратором, а компаратор — с драйвером вентилятора."
+
+msgid "Workshop at 20"
+msgstr "В мастерской 20"
+
+msgid "Workshop at 32"
+msgstr "В мастерской 32"
+
+msgid "Workshop cools down"
+msgstr "Мастерская остывает"
+
+msgid "Backward Fan"
+msgstr "Переполюсовка вентилятора"
+
+msgid "Repair the fan circuit and keep the fan stopped when the battery is reversed."
+msgstr "Почините цепь так, чтобы вентилятор оставался выключенным при обратной полярности батареи."
+
+msgid "Check which way the diode conducts. A wire in its place would power the fan with either battery polarity."
+msgstr "Проверьте, в какую сторону проводит диод. Провод на его месте питал бы вентилятор при любой полярности."
+
+msgid "Normal supply"
+msgstr "Прямая полярность"
+
+msgid "Reversed supply"
+msgstr "Обратная полярность"
+
+msgid "Workshop temperature"
+msgstr "Температура в мастерской"
+
+msgid "Reverse battery"
+msgstr "Поменять полярность батареи"
+
+msgid "Run the scenario tests to check your circuit."
+msgstr "Запустите проверки сценария, чтобы проверить цепь."
+
+#, python-format
+msgid "At %d ms: %s."
+msgstr "В момент %d мс: %s."
+
+msgid "A motor needs a complete path to both battery terminals."
+msgstr "Двигателю нужна непрерывная цепь до обеих клемм батареи."
+
+msgid "Conflicting signals"
+msgstr "Конфликт сигналов"
+
+msgid "Fan driver"
+msgstr "Драйвер вентилятора"
+
+msgid "Temperature sensor"
+msgstr "Датчик температуры"
+
+msgid "Comparator"
+msgstr "Компаратор"
+
+msgid "Diode"
+msgstr "Диод"
+
+msgid "Workshop at 25"
+msgstr "В мастерской 25"
+
+msgid "Workshop at 26"
+msgstr "В мастерской 26"
+
+msgid "Scenario complete"
+msgstr "Сценарий пройден"
+
+msgid "Optional target met"
+msgstr "Дополнительная цель достигнута"
+
+msgid "The next scenario is available in the scenario list."
+msgstr "Следующий сценарий доступен в списке сценариев."
+
+msgid "Campaign progress could not be saved."
+msgstr "Не удалось сохранить прогресс кампании."

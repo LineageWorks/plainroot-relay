@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Catalog = preload("res://scenarios.gd")
+const CaseRunner = preload("res://case_runner.gd")
 const Circuit = preload("res://circuit.gd")
 const WORKBENCH = preload("res://main.tscn")
 const SUPPLY_EDIT := Vector2i(2, 1)
@@ -26,6 +28,7 @@ func _exercise() -> void:
 	_check(workbench.is_layout_rtl() == (locale in ["ar", "he"]), "locale layout direction")
 	_check(workbench.fan.texture != null and workbench.cells.size() == 35, "workbench scene")
 	_check(circuit.tick == 0 and not workbench.running, "starts paused")
+	_check(workbench.picker.is_item_disabled(1), "later scenarios are initially locked")
 	var initial_tokens: Dictionary = workbench.theme_source.get_system_tokens(workbench.portal_dark)
 	_check(workbench.backdrop.color == initial_tokens.surface, "uses the Plainroot system surface")
 	_check(workbench.theme.get_color("font_color", "Label") == initial_tokens.on_surface,
@@ -42,11 +45,11 @@ func _exercise() -> void:
 	_check(workbench.test_results.size() == 2, "one case for each switch position")
 	_check(workbench.test_results[0].passed, "starter stays off with the switch open")
 	_check(not workbench.test_results[1].passed, "starter cannot power the motor")
-	_check(circuit.tick == 0 and not circuit.switch_closed, "tests preserve manual playback")
+	_check(circuit.tick == 0 and not circuit.inputs.switch_closed, "tests preserve manual playback")
 
 	workbench._select(SUPPLY_EDIT)
 	workbench._rotate()
-	workbench._set_switch(true)
+	workbench._set_input(true, "switch_closed")
 	workbench._step_once()
 	_check(not circuit.fan_running, "a broken return prevents motion")
 	workbench._select(RETURN_EDIT)
@@ -54,13 +57,15 @@ func _exercise() -> void:
 	_check(circuit.fan_running, "a complete path drives the fan")
 	workbench._run_tests()
 	_check(workbench.test_results[0].passed and workbench.test_results[1].passed, "reference solution")
+	_check(not workbench.picker.is_item_disabled(1), "Fan Bench completion unlocks Warm Workshop")
+	_check(workbench._optional_target_met(), "two rotations meet the Fan Bench optional target")
 	workbench._undo()
 	_check(not circuit.fan_running and workbench.test_results.is_empty(), "undo discards stale results")
 	workbench._rotate()
 
 	workbench._reset_simulation()
 	_check(circuit.tick == 0 and not circuit.fan_running, "reset restores initial simulation")
-	workbench._set_switch(true)
+	workbench._set_input(true, "switch_closed")
 	workbench._step_once()
 	_check(circuit.tick * Circuit.TICK_MS == 20 and circuit.fan_running, "fixed tick keeps the edited board")
 	for dark in [false, true]:
@@ -74,9 +79,9 @@ func _exercise() -> void:
 		_check(workbench.theme.get_stylebox("normal", "FilledButton").bg_color == variant.primary,
 			"primary action uses the Plainroot accent")
 
-	workbench._select(Circuit.BATTERY)
+	workbench._select(Catalog.BATTERY)
 	workbench._edit([])
-	_check(circuit.board.has(Circuit.BATTERY), "source placement is locked")
+	_check(circuit.board.has(Catalog.BATTERY), "source placement is locked")
 	var selection: Button = workbench.cells[SUPPLY_EDIT]
 	selection.grab_focus()
 	_check(workbench.selected == SUPPLY_EDIT, "keyboard focus selects a tile")
@@ -86,14 +91,70 @@ func _exercise() -> void:
 	circuit.board[Vector2i(1, 2)] = ["straight", 1]
 	circuit.board[Vector2i(1, 3)] = ["junction", 0]
 	circuit.step()
-	_check(circuit.shorted and not circuit.fan_running, "a supply-to-return short stops the fan")
-	_check(not circuit.run_tests()[0].passed, "shorts fail even an off expectation")
+	_check(circuit.fault == "short" and not circuit.fan_running, "a supply-to-return short stops the fan")
+	_check(not CaseRunner.run(circuit.board, workbench.scenario.cases)[0].passed, "shorts fail even an off expectation")
 	workbench._reset_board()
-	_check(circuit.board == Circuit.starter_board(), "board reset restores the scenario")
+	_check(circuit.board == workbench.scenario.board, "board reset restores the scenario")
+	_exercise_fan_chapter(workbench)
 	workbench.free()
+	var resumed := WORKBENCH.instantiate()
+	root.add_child(resumed)
+	_check(resumed.scenario.id == "warm-workshop", "campaign resumes the last scenario")
+	_check(not resumed.picker.is_item_disabled(2), "completed chapter progress survives restart")
+	resumed.free()
 	if failures == 0:
 		print("Plainroot Relay smoke passed (%s)." % locale)
 	quit(1 if failures else 0)
+
+
+func _exercise_fan_chapter(workbench: Control) -> void:
+	workbench._pick_scenario(1)
+	workbench._run_tests()
+	_check(not workbench.test_results[1].passed, "Warm Workshop starter fails the warm case")
+	var sensor := Vector2i(1, 2)
+	var comparator := Vector2i(3, 2)
+	workbench._select(sensor)
+	workbench._edit(["temperature-sensor", 0])
+	workbench._select(Vector2i(2, 2))
+	workbench._edit(["temperature-sensor", 0])
+	_check(not workbench.circuit.board.has(Vector2i(2, 2)), "part count is enforced")
+	workbench._edit(["straight", 0])
+	workbench._select(comparator)
+	workbench._edit(["comparator", 0])
+	workbench._select(Vector2i(4, 2))
+	workbench._edit(["straight", 0])
+	workbench._run_tests()
+	for result: Dictionary in workbench.test_results:
+		_check(result.passed, "working comparator passes %s" % result.name)
+	_check(workbench._optional_target_met(), "comparator passes both threshold cases")
+	workbench._set_input(32, "temperature")
+	workbench._step_once()
+	_check(workbench.circuit.fan_running, "manual temperature drives fan")
+	workbench._set_input(20, "temperature")
+	workbench._step_once()
+	_check(not workbench.circuit.fan_running, "manual cooling stops fan")
+	workbench._select(comparator)
+	workbench._rotate()
+	workbench._run_tests()
+	_check(not workbench.test_results[1].passed, "rotating comparator disconnects the signal")
+	workbench._undo()
+
+	_check(not workbench.picker.is_item_disabled(2), "Warm Workshop unlocks Backward Fan")
+	workbench._pick_scenario(2)
+	workbench._run_tests()
+	_check(not workbench.test_results[0].passed, "backward diode stops normal supply")
+	workbench._select(Catalog.CONTROL)
+	workbench._edit(["straight", 0])
+	workbench._run_tests()
+	_check(workbench.test_results[0].passed and not workbench.test_results[1].passed,
+		"wire bypass fails reverse-polarity protection")
+	workbench._edit(["diode", 0])
+	workbench._run_tests()
+	_check(workbench.test_results[0].passed and workbench.test_results[1].passed,
+		"correct diode passes both cases")
+	_check(workbench._optional_target_met(), "rotating only the diode meets the optional target")
+	workbench._pick_scenario(1)
+	_check(workbench.circuit.board[comparator] == ["comparator", 0], "returning restores edits")
 
 
 func _check(result: bool, description: String) -> void:

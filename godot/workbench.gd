@@ -1,21 +1,32 @@
 extends Control
 
 const Circuit = preload("res://circuit.gd")
-const PART_IDS := ["straight", "elbow", "junction", ""]
+const Catalog = preload("res://scenarios.gd")
+const CaseRunner = preload("res://case_runner.gd")
 const TILE_SIZE := 58.0
 const TILE_GAP := 4
 const TWO_COLUMN_WIDTH := 940
+const GAME_ID := "relay"
 
 var theme_source := PlainrootTheme.new()
+var preferences := PlainrootGamePreferences.new()
 var tokens: Dictionary
 var portal_dark := true
 
-var circuit := Circuit.new()
+var scenarios := Catalog.fan_chapter()
+var scenario: Dictionary
+var scenario_index := 0
+var progress: Dictionary
+var defaults: Dictionary = {"last-scenario": ""}
+var picker: OptionButton
+var progress_error := false
+var circuit: Circuit
+var saved_boards: Dictionary = {}
 var history: Array[Dictionary] = []
 var cells: Dictionary = {}
 var sprites: Dictionary = {}
 var marks: Dictionary = {}
-var fixed_pads: Dictionary = {}
+var terminal_pads: Dictionary = {}
 var textures: Dictionary = {}
 var selected := Vector2i(2, 1)
 var running := false
@@ -24,7 +35,11 @@ var columns: BoxContainer
 var fan: TextureRect
 var fan_label: Label
 var selection_label: Label
-var switch_control: CheckButton
+var input_panel: VBoxContainer
+var goal_label: Label
+var hint_label: Label
+var tray: HFlowContainer
+var input_control: Control
 var run_button: Button
 var rotate_button: Button
 var undo_button: Button
@@ -48,8 +63,20 @@ func _ready() -> void:
 	var content := _stack(page, 18)
 
 	_label(content, tr("Plainroot Relay"), 32)
-	_label(content, tr("Fan Bench"), 24)
-	_wrapped(content, tr("Complete the circuit so the fan runs only when the switch is closed."))
+	picker = OptionButton.new()
+	picker.accessibility_name = tr("Scenario")
+	picker.custom_minimum_size.y = 44
+	for entry in scenarios:
+		defaults[entry.id] = false
+		picker.add_item(tr(entry.title))
+	progress = preferences.read(GAME_ID, defaults)
+	_refresh_scenario_picker()
+	picker.item_selected.connect(_pick_scenario)
+	content.add_child(picker)
+	goal_label = _wrapped(content, "")
+	hint_label = _wrapped(content, "")
+	hint_label.hide()
+	_button(content, tr("Hint"), func() -> void: hint_label.visible = not hint_label.visible)
 
 	columns = BoxContainer.new()
 	columns.add_theme_constant_override("separation", 18)
@@ -58,6 +85,13 @@ func _ready() -> void:
 	_build_machine_panel(_card(columns))
 
 	resized.connect(_arrange_panels)
+	var initial_scenario := 0
+	for index in scenarios.size():
+		if scenarios[index].id == progress["last-scenario"] and not picker.is_item_disabled(index):
+			initial_scenario = index
+			break
+	picker.select(initial_scenario)
+	_load_scenario(initial_scenario)
 	theme_source.follow_system_theme()
 	portal_dark = _system_prefers_dark()
 	_apply_theme(theme_source.get_system_tokens(portal_dark))
@@ -104,12 +138,8 @@ func _build_board_panel(panel: VBoxContainer) -> void:
 		_set_neighbor(button, cell + Vector2i.DOWN, SIDE_BOTTOM)
 
 	selection_label = _wrapped(panel, "")
-	var board_controls := _stack(panel, 8)
-	var tray := HFlowContainer.new()
-	board_controls.add_child(tray)
-	for id in PART_IDS:
-		palette.append(_button(tray, _part_name(id) if id != "" else tr("Clear tile"),
-			func() -> void: _edit([id, 0] if id != "" else [])))
+	tray = HFlowContainer.new()
+	panel.add_child(tray)
 	var edits := HFlowContainer.new()
 	panel.add_child(edits)
 	rotate_button = _button(edits, tr("Rotate"), _rotate)
@@ -146,26 +176,24 @@ func _create_cell(grid: GridContainer, cell: Vector2i) -> void:
 	button.add_child(mark)
 	marks[cell] = mark
 
-	if Circuit.locked(cell):
-		var pads := {}
-		for side: int in Circuit.ports(circuit.board[cell]):
-			var pad := ColorRect.new()
-			pad.size = Vector2(8, 8)
-			pad.mouse_filter = MOUSE_FILTER_IGNORE
-			button.add_child(pad)
-			var direction := Vector2(Circuit.DIRECTIONS[side])
-			var anchor := (direction + Vector2.ONE) / 2.0
-			pad.anchor_left = anchor.x
-			pad.anchor_right = anchor.x
-			pad.anchor_top = anchor.y
-			pad.anchor_bottom = anchor.y
-			var center := -direction * 5.0
-			pad.offset_left = center.x - 4.0
-			pad.offset_right = center.x + 4.0
-			pad.offset_top = center.y - 4.0
-			pad.offset_bottom = center.y + 4.0
-			pads[side] = pad
-		fixed_pads[cell] = pads
+	var pads := {}
+	for side in Circuit.DIRECTIONS.size():
+		var pad := ColorRect.new()
+		pad.mouse_filter = MOUSE_FILTER_IGNORE
+		button.add_child(pad)
+		var direction := Vector2(Circuit.DIRECTIONS[side])
+		var anchor := (direction + Vector2.ONE) / 2.0
+		pad.anchor_left = anchor.x
+		pad.anchor_right = anchor.x
+		pad.anchor_top = anchor.y
+		pad.anchor_bottom = anchor.y
+		var center := -direction * 5.0
+		pad.offset_left = center.x - 4.0
+		pad.offset_right = center.x + 4.0
+		pad.offset_top = center.y - 4.0
+		pad.offset_bottom = center.y + 4.0
+		pads[side] = pad
+	terminal_pads[cell] = pads
 
 
 func _set_neighbor(button: Button, cell: Vector2i, side: Side) -> void:
@@ -181,10 +209,7 @@ func _build_machine_panel(panel: VBoxContainer) -> void:
 	fan.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	panel.add_child(fan)
 	fan_label = _wrapped(panel, "")
-	switch_control = CheckButton.new()
-	switch_control.text = tr("Close switch")
-	switch_control.toggled.connect(_set_switch)
-	panel.add_child(switch_control)
+	input_panel = _stack(panel, 4)
 
 	var playback := HFlowContainer.new()
 	panel.add_child(playback)
@@ -193,16 +218,90 @@ func _build_machine_panel(panel: VBoxContainer) -> void:
 	_button(playback, tr("Reset simulation"), _reset_simulation)
 	var verify := _button(panel, tr("Run tests"), _run_tests)
 	verify.theme_type_variation = &"FilledButton"
-	results_label = _wrapped(panel, tr("Check the fan with the switch open and closed."))
-	_wrapped(panel, tr("This model uses an ideal switch and motor. A motor needs a complete path to both battery terminals."))
+	results_label = _wrapped(panel, "")
+	_wrapped(panel, tr("A motor needs a complete path to both battery terminals."))
+
+
+func _refresh_scenario_picker() -> void:
+	var unlocked := true
+	for index in scenarios.size():
+		picker.set_item_disabled(index, not unlocked)
+		unlocked = unlocked and progress[scenarios[index].id]
+
+
+func _pick_scenario(index: int) -> void:
+	_load_scenario(index)
+	_save_progress(false)
+	_update_results()
+
+
+func _save_progress(completed: bool) -> void:
+	var previous := preferences.read(GAME_ID, defaults)
+	for entry in scenarios:
+		progress[entry.id] = progress[entry.id] or previous[entry.id]
+	if completed:
+		progress[scenario.id] = true
+	progress["last-scenario"] = scenario.id
+	progress_error = not preferences.write(GAME_ID, progress)
+	_refresh_scenario_picker()
+
+
+func _load_scenario(index: int) -> void:
+	if not scenario.is_empty():
+		saved_boards[scenario.id] = circuit.board
+	scenario = scenarios[index]
+	scenario_index = index
+	progress_error = false
+	circuit = Circuit.new(saved_boards.get(scenario.id, scenario.board))
+	running = false
+	history.clear()
+	test_results.clear()
+	goal_label.text = tr(scenario.goal)
+	hint_label.text = tr(scenario.hint)
+	hint_label.hide()
+
+	_clear_children(tray)
+	palette.clear()
+	for id: String in scenario.parts:
+		palette.append(_button(tray, _part_name(id), _edit.bind([id, 0])))
+	palette.append(_button(tray, tr("Clear tile"), _edit.bind([])))
+	_clear_children(input_panel)
+	if scenario.input == "temperature":
+		var row := HBoxContainer.new()
+		input_panel.add_child(row)
+		var caption := _label(row, tr("Workshop temperature"), 16)
+		caption.size_flags_horizontal = SIZE_EXPAND_FILL
+		var temperature := SpinBox.new()
+		temperature.min_value = 0
+		temperature.max_value = 60
+		temperature.value = circuit.inputs.temperature
+		temperature.get_line_edit().accessibility_name = caption.text
+		temperature.value_changed.connect(_set_input.bind("temperature"))
+		row.add_child(temperature)
+		input_control = temperature
+	else:
+		var toggle := CheckButton.new()
+		toggle.text = tr("Reverse battery") if scenario.input == "reversed" else tr("Close switch")
+		toggle.toggled.connect(_set_input.bind(scenario.input))
+		input_panel.add_child(toggle)
+		input_control = toggle
+	_update_results()
+	if not tokens.is_empty():
+		_refresh()
+
+
+func _clear_children(parent: Node) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()
 
 
 func _physics_process(_delta: float) -> void:
 	if running:
 		var fan_before := circuit.fan_running
-		var short_before := circuit.shorted
+		var fault_before := circuit.fault
 		circuit.step()
-		if fan_before != circuit.fan_running or short_before != circuit.shorted:
+		if fan_before != circuit.fan_running or fault_before != circuit.fault:
 			_refresh()
 
 
@@ -224,12 +323,14 @@ func _select(cell: Vector2i) -> void:
 
 func _rotate() -> void:
 	var tile: Array = circuit.board.get(selected, [])
-	if not Circuit.locked(selected) and not tile.is_empty():
+	if selected not in scenario.locked and not tile.is_empty():
 		_edit([tile[0], (int(tile[1]) + 1) % 4])
 
 
 func _edit(tile: Array) -> void:
-	if Circuit.locked(selected) or circuit.board.get(selected, []) == tile:
+	if selected in scenario.locked or circuit.board.get(selected, []) == tile:
+		return
+	if not tile.is_empty() and not _part_available(tile[0]):
 		return
 	history.append(circuit.board.duplicate())
 	if tile.is_empty():
@@ -246,9 +347,9 @@ func _undo() -> void:
 
 
 func _reset_board() -> void:
-	if circuit.board != Circuit.starter_board():
+	if circuit.board != scenario.board:
 		history.append(circuit.board)
-		circuit.board = Circuit.starter_board()
+		circuit.board = scenario.board.duplicate()
 		_board_changed()
 
 
@@ -259,8 +360,8 @@ func _board_changed() -> void:
 	_refresh()
 
 
-func _set_switch(closed: bool) -> void:
-	circuit.switch_closed = closed
+func _set_input(value: Variant, id: String) -> void:
+	circuit.inputs[id] = value
 	if running:
 		circuit.evaluate()
 	_refresh()
@@ -282,31 +383,66 @@ func _step_once() -> void:
 func _reset_simulation() -> void:
 	running = false
 	circuit.reset()
-	switch_control.set_pressed_no_signal(false)
+	if input_control is SpinBox:
+		input_control.set_value_no_signal(circuit.inputs.temperature)
+	else:
+		input_control.set_pressed_no_signal(false)
 	_refresh()
 
 
 func _run_tests() -> void:
-	test_results = circuit.run_tests()
+	test_results = CaseRunner.run(circuit.board, scenario.cases)
+	if _passed(test_results):
+		_save_progress(true)
 	_update_results()
 
 
 func _update_results() -> void:
-	if test_results.is_empty():
-		results_label.text = tr("Check the fan with the switch open and closed.")
-		return
 	var lines := PackedStringArray()
+	if test_results.is_empty():
+		lines.append(tr("Run the scenario tests to check your circuit."))
 	for result in test_results:
-		var condition := tr("Switch closed") if result.switch else tr("Switch open")
 		var outcome := tr("Pass") if result.passed else tr("Fail")
-		var actual := _fan_state(result.actual)
-		if result.shorted:
-			actual = tr("Short circuit")
-		lines.append(tr("%s — %s") % [condition, outcome])
-		if not result.passed:
+		lines.append(tr("%s — %s") % [tr(result.name), outcome])
+		if result.fault != "":
+			lines.append(tr("At %d ms: %s.") % [result.time_ms, _fault_name(result.fault)])
+		elif not result.passed:
 			lines.append(tr("At %d ms: expected %s, got %s.") %
-				[result.time_ms, _fan_state(result.expected), actual])
+				[result.time_ms, _fan_state(result.expected), _fan_state(result.actual)])
+	if _passed(test_results):
+		lines.append(tr("Scenario complete"))
+		if _optional_target_met():
+			lines.append(tr("Optional target met"))
+		if scenario_index + 1 < scenarios.size():
+			lines.append(tr("The next scenario is available in the scenario list."))
+	if progress_error:
+		lines.append(tr("Campaign progress could not be saved."))
 	results_label.text = "\n".join(lines)
+
+
+func _passed(results: Array[Dictionary]) -> bool:
+	if results.is_empty():
+		return false
+	for result in results:
+		if not result.passed:
+			return false
+	return true
+
+
+func _optional_target_met() -> bool:
+	if scenario.has("optional_cases"):
+		return _passed(CaseRunner.run(circuit.board, scenario.optional_cases))
+	if not scenario.has("optional_repair") or circuit.board.size() != scenario.board.size():
+		return false
+	for cell in scenario.board:
+		if not circuit.board.has(cell):
+			return false
+		if cell in scenario.optional_repair:
+			if circuit.board[cell][0] != scenario.board[cell][0]:
+				return false
+		elif circuit.board[cell] != scenario.board[cell]:
+			return false
+	return true
 
 
 func _refresh() -> void:
@@ -314,15 +450,17 @@ func _refresh() -> void:
 		_render_cell(cell)
 	var id: String = circuit.board.get(selected, ["", 0])[0]
 	selection_label.text = tr("Selected tile: %s") % _part_name(id)
-	if Circuit.locked(selected):
+	if selected in scenario.locked:
 		selection_label.text = tr("Fixed tile: %s") % _part_name(id)
-	for button in palette:
-		button.disabled = Circuit.locked(selected)
-	rotate_button.disabled = Circuit.locked(selected) or id == ""
+	for index in palette.size():
+		palette[index].disabled = selected in scenario.locked or (
+			index < scenario.parts.size() and not _part_available(scenario.parts[index]))
+	rotate_button.disabled = selected in scenario.locked or id == ""
 	undo_button.disabled = history.is_empty()
 	fan.texture = _texture("fan-on" if circuit.fan_running else "fan-off")
-	fan_label.text = tr("Short circuit") if circuit.shorted else _fan_state(circuit.fan_running)
-	fan_label.add_theme_color_override("font_color", tokens.error if circuit.shorted else tokens.on_surface)
+	fan_label.text = _fault_name(circuit.fault) if circuit.fault != "" else _fan_state(circuit.fan_running)
+	fan_label.add_theme_color_override("font_color",
+		tokens.error if circuit.fault != "" else tokens.on_surface)
 	run_button.text = tr("Pause") if running else tr("Run")
 
 
@@ -331,7 +469,7 @@ func _render_cell(cell: Vector2i) -> void:
 	var id: String = tile[0] if not tile.is_empty() else ""
 	var live := false
 	for side: int in Circuit.ports(tile):
-		if circuit.supply.has(Circuit.terminal(cell, side)):
+		if circuit.supply.has(Circuit.terminal(cell, side)) or circuit.signals.has(Circuit.terminal(cell, side)):
 			live = true
 			break
 	var asset := "board-cell"
@@ -345,12 +483,13 @@ func _render_cell(cell: Vector2i) -> void:
 	sprite.modulate = Color.WHITE if cell == selected else Color(0.88, 0.88, 0.88)
 	var mark: Label = marks[cell]
 	mark.text = "±" if id == "battery" else ("•" if live else "")
-	if fixed_pads.has(cell):
-		var pads: Dictionary = fixed_pads[cell]
-		for side: int in pads:
-			var pad: ColorRect = pads[side]
-			var powered := circuit.supply.has(Circuit.terminal(cell, side))
-			pad.color = tokens.primary if powered else tokens.outline
+	var pads: Dictionary = terminal_pads[cell]
+	var ports := Circuit.ports(tile) if Circuit.PART_PORTS.has(id) else []
+	for side: int in pads:
+		var pad: ColorRect = pads[side]
+		pad.visible = side in ports
+		var pin := Circuit.terminal(cell, side)
+		pad.color = tokens.primary if circuit.supply.has(pin) or circuit.signals.has(pin) else tokens.outline
 	var button: Button = cells[cell]
 	var tooltip := _part_name(id)
 	if live:
@@ -358,6 +497,20 @@ func _render_cell(cell: Vector2i) -> void:
 	button.tooltip_text = tooltip
 	button.accessibility_name = tr("Row %d, column %d: %s") % [cell.y + 1, cell.x + 1, tooltip]
 	button.theme_type_variation = &"SelectedCircuitTile" if cell == selected else &"CircuitTile"
+
+
+func _part_available(id: String) -> bool:
+	if not scenario.limits.has(id) or circuit.board.get(selected, ["", 0])[0] == id:
+		return true
+	var used := 0
+	for tile: Array in circuit.board.values():
+		if tile[0] == id:
+			used += 1
+	return used < scenario.limits[id]
+
+
+func _fault_name(id: String) -> String:
+	return tr("Conflicting signals") if id == "signal_conflict" else tr("Short circuit")
 
 
 func _system_prefers_dark() -> bool:
@@ -425,6 +578,10 @@ func _part_name(id: String) -> String:
 		"battery": return tr("Battery")
 		"switch": return tr("Switch")
 		"motor": return tr("Motor")
+		"motor-driver": return tr("Fan driver")
+		"temperature-sensor": return tr("Temperature sensor")
+		"comparator": return tr("Comparator")
+		"diode": return tr("Diode")
 		"straight": return tr("Straight trace")
 		"elbow": return tr("Elbow trace")
 		"junction": return tr("Junction")

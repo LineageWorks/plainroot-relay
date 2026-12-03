@@ -54,12 +54,6 @@ msgstr "إعادة ضبط المحاكاة"
 msgid "Run tests"
 msgstr "تشغيل الاختبارات"
 
-msgid "Check the fan with the switch open and closed."
-msgstr "اختبر المروحة والمفتاح مفتوح ثم مغلق."
-
-msgid "This model uses an ideal switch and motor. A motor needs a complete path to both battery terminals."
-msgstr "يستخدم هذا النموذج مفتاحًا ومحركًا مثاليين. يحتاج المحرك إلى مسار متصل يصل إلى طرفي البطارية."
-
 msgid "Switch closed"
 msgstr "المفتاح مغلق"
 
@@ -131,3 +125,94 @@ msgstr "المروحة تعمل"
 
 msgid "Fan stopped"
 msgstr "المروحة متوقفة"
+
+msgid "Scenario"
+msgstr "السيناريو"
+
+msgid "Hint"
+msgstr "تلميح"
+
+msgid "Close the switch and follow the supply path. Then check the return from the motor."
+msgstr "أغلق المفتاح وتتبّع مسار التغذية. ثم افحص مسار العودة من المحرك."
+
+msgid "Warm Workshop"
+msgstr "ورشة دافئة"
+
+msgid "Connect the temperature sensor and comparator so the fan runs when the workshop is warm."
+msgstr "صِل مستشعر الحرارة والمقارن لتعمل المروحة عندما تدفأ الورشة."
+
+msgid "Place the sensor and comparator in the signal row. Connect the sensor to the comparator and the comparator to the fan driver."
+msgstr "ضع المستشعر والمقارن في صف الإشارات. صِل المستشعر بالمقارن والمقارن بمشغّل المروحة."
+
+msgid "Workshop at 20"
+msgstr "حرارة الورشة 20"
+
+msgid "Workshop at 32"
+msgstr "حرارة الورشة 32"
+
+msgid "Workshop cools down"
+msgstr "الورشة تبرد"
+
+msgid "Backward Fan"
+msgstr "مروحة بقطبية معكوسة"
+
+msgid "Repair the fan circuit and keep the fan stopped when the battery is reversed."
+msgstr "أصلح دارة المروحة بحيث تبقى متوقفة عند عكس قطبية البطارية."
+
+msgid "Check which way the diode conducts. A wire in its place would power the fan with either battery polarity."
+msgstr "تحقّق من اتجاه توصيل الصمام الثنائي. لو وضعت سلكًا مكانه لعملت المروحة مع كلتا قطبيتي البطارية."
+
+msgid "Normal supply"
+msgstr "تغذية بقطبية عادية"
+
+msgid "Reversed supply"
+msgstr "تغذية بقطبية معكوسة"
+
+msgid "Workshop temperature"
+msgstr "حرارة الورشة"
+
+msgid "Reverse battery"
+msgstr "عكس قطبية البطارية"
+
+msgid "Run the scenario tests to check your circuit."
+msgstr "شغّل اختبارات السيناريو للتحقّق من الدارة."
+
+#, python-format
+msgid "At %d ms: %s."
+msgstr "عند %d مللي ثانية: %s."
+
+msgid "A motor needs a complete path to both battery terminals."
+msgstr "يحتاج المحرك إلى مسار متصل يصل إلى طرفي البطارية."
+
+msgid "Conflicting signals"
+msgstr "إشارات متعارضة"
+
+msgid "Fan driver"
+msgstr "مشغّل المروحة"
+
+msgid "Temperature sensor"
+msgstr "مستشعر الحرارة"
+
+msgid "Comparator"
+msgstr "مقارن"
+
+msgid "Diode"
+msgstr "صمام ثنائي"
+
+msgid "Workshop at 25"
+msgstr "حرارة الورشة 25"
+
+msgid "Workshop at 26"
+msgstr "حرارة الورشة 26"
+
+msgid "Scenario complete"
+msgstr "اكتمل السيناريو"
+
+msgid "Optional target met"
+msgstr "تحقّق الهدف الاختياري"
+
+msgid "The next scenario is available in the scenario list."
+msgstr "السيناريو التالي متاح في قائمة السيناريوهات."
+
+msgid "Campaign progress could not be saved."
+msgstr "تعذّر حفظ التقدّم في الحملة."

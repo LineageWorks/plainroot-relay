@@ -1,78 +1,67 @@
 extends RefCounted
-## Fan Bench's ideal switch and motor share the same step in play and tests.
+## The same fixed-step circuit powers manual play and scenario tests.
 
 const SIZE := Vector2i(7, 5)
 const TICK_MS := 20
-const BATTERY := Vector2i(0, 2)
-const SWITCH := Vector2i(3, 1)
-const MOTOR := Vector2i(6, 2)
 const DIRECTIONS := [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 enum Side { NORTH, EAST, SOUTH, WEST }
+enum Port { POWER, NUMBER, LOGIC }
 const TRACE_PORTS := {
 	"straight": [Side.WEST, Side.EAST],
 	"elbow": [Side.WEST, Side.NORTH],
 	"junction": [Side.WEST, Side.EAST, Side.NORTH],
 }
+const PART_PORTS := {
+	"battery": {Side.NORTH: Port.POWER, Side.SOUTH: Port.POWER},
+	"motor": {Side.NORTH: Port.POWER, Side.SOUTH: Port.POWER},
+	"motor-driver": {Side.NORTH: Port.POWER, Side.SOUTH: Port.POWER, Side.WEST: Port.LOGIC},
+	"switch": {Side.WEST: Port.POWER, Side.EAST: Port.POWER},
+	"diode": {Side.WEST: Port.POWER, Side.EAST: Port.POWER},
+	"comparator": {Side.WEST: Port.NUMBER, Side.EAST: Port.LOGIC},
+	"temperature-sensor": {Side.EAST: Port.NUMBER},
+}
 
 var board: Dictionary
+var inputs: Dictionary
 var tick := 0
-var switch_closed := false
-var shorted := false
+var fault := ""
 var fan_running := false
 var supply: Dictionary = {}
 var return_path: Dictionary = {}
+var signals: Dictionary = {}
+var signal_domains: Dictionary = {}
 
 
-func _init() -> void:
-	board = starter_board()
+func _init(starting_board: Dictionary = {}) -> void:
+	board = starting_board.duplicate()
+	reset()
 
 
-static func starter_board() -> Dictionary:
-	return {
-		BATTERY: ["battery", 0],
-		SWITCH: ["switch", 0],
-		MOTOR: ["motor", 0],
-		Vector2i(0, 1): ["elbow", 2],
-		Vector2i(1, 1): ["straight", 0],
-		Vector2i(2, 1): ["straight", 1],
-		Vector2i(4, 1): ["straight", 0],
-		Vector2i(5, 1): ["straight", 0],
-		Vector2i(6, 1): ["elbow", 3],
-		Vector2i(0, 3): ["elbow", 1],
-		Vector2i(1, 3): ["straight", 0],
-		Vector2i(2, 3): ["straight", 0],
-		Vector2i(3, 3): ["straight", 1],
-		Vector2i(4, 3): ["straight", 0],
-		Vector2i(5, 3): ["straight", 0],
-		Vector2i(6, 3): ["elbow", 0],
-	}
-
-
-static func ports(tile: Array) -> Array:
-	if tile.is_empty():
-		return []
-	match tile[0]:
-		"battery", "motor":
-			return [Side.NORTH, Side.SOUTH]
-		"switch":
-			return [Side.WEST, Side.EAST]
+static func ports(tile: Array, domain: int = -1) -> Array:
 	var rotated: Array = []
-	for side in TRACE_PORTS[tile[0]]:
-		rotated.append((side + int(tile[1])) % DIRECTIONS.size())
+	if tile.is_empty():
+		return rotated
+	var id: String = tile[0]
+	var rotation: int = tile[1]
+	if TRACE_PORTS.has(id):
+		for side: int in TRACE_PORTS[id]:
+			rotated.append((side + rotation) % 4)
+	elif PART_PORTS.has(id):
+		for side: int in PART_PORTS[id]:
+			if domain == -1 or PART_PORTS[id][side] == domain:
+				rotated.append((side + rotation) % 4)
 	return rotated
-
-
-static func locked(cell: Vector2i) -> bool:
-	return cell == BATTERY or cell == SWITCH or cell == MOTOR
 
 
 func reset() -> void:
 	tick = 0
-	switch_closed = false
-	shorted = false
+	inputs = {"switch_closed": false, "temperature": 20, "reversed": false}
+	fault = ""
 	fan_running = false
 	supply.clear()
 	return_path.clear()
+	signals.clear()
+	signal_domains.clear()
 
 
 func step() -> void:
@@ -80,52 +69,100 @@ func step() -> void:
 	evaluate()
 
 
+func observations() -> Dictionary:
+	return {"fan_running": fan_running}
+
+
 func evaluate() -> void:
-	var positive := terminal(BATTERY, Side.NORTH)
-	var negative := terminal(BATTERY, Side.SOUTH)
-	supply = _connected_to(positive)
-	return_path = _connected_to(negative)
-	shorted = supply.has(negative)
-	fan_running = not shorted and supply.has(terminal(MOTOR, Side.NORTH)) 		and return_path.has(terminal(MOTOR, Side.SOUTH))
+	var sources: Array[Vector2i] = _parts("battery")
+	var drives: Array[Vector2i] = _parts("motor") + _parts("motor-driver")
+	fan_running = false
+	fault = ""
+	supply.clear()
+	return_path.clear()
+	signals.clear()
+	signal_domains.clear()
+	if sources.size() != 1 or drives.size() != 1:
+		return
+
+	var source := sources[0]
+	var drive := drives[0]
+	var reversed: bool = inputs.reversed
+	var positive := _pin(source, Side.SOUTH if reversed else Side.NORTH)
+	var negative := _pin(source, Side.NORTH if reversed else Side.SOUTH)
+	supply = _connected_to(positive, Port.POWER)
+	return_path = _connected_to(negative, Port.POWER, true)
+	if supply.has(negative):
+		fault = "short"
+		return
+
+	_evaluate_temperature()
+	if fault != "":
+		return
+	var drive_north := _pin(drive, Side.NORTH)
+	var drive_south := _pin(drive, Side.SOUTH)
+	if board[drive][0] == "motor-driver":
+		fan_running = supply.has(drive_north) and return_path.has(drive_south) 			and signals.get(_pin(drive, Side.WEST), false) == true
+	else:
+		fan_running = (supply.has(drive_north) and return_path.has(drive_south)) 			or (supply.has(drive_south) and return_path.has(drive_north))
 
 
-func run_tests() -> Array[Dictionary]:
-	var results: Array[Dictionary] = []
-	var trial = get_script().new()
-	trial.board = board
-	for closed in [false, true]:
-		trial.reset()
-		trial.switch_closed = closed
-		trial.step()
-		results.append({
-			"switch": closed,
-			"expected": closed,
-			"actual": trial.fan_running,
-			"shorted": trial.shorted,
-			"time_ms": trial.tick * TICK_MS,
-			"passed": not trial.shorted and trial.fan_running == closed,
-		})
-	return results
+func _evaluate_temperature() -> void:
+	for cell in _parts("temperature-sensor"):
+		_write_signal(_pin(cell, Side.EAST), Port.NUMBER, inputs.temperature)
+	for cell in _parts("comparator"):
+		var temperature: Variant = signals.get(_pin(cell, Side.WEST))
+		if temperature != null:
+			_write_signal(_pin(cell, Side.EAST), Port.LOGIC, int(temperature) >= 26)
+
+
+func _write_signal(pin: Vector3i, domain: int, value: Variant) -> void:
+	for terminal_id: Vector3i in _connected_to(pin, domain):
+		var has_power := supply.has(terminal_id) or return_path.has(terminal_id)
+		var conflicting_signal: bool = signals.has(terminal_id) and (
+			signals[terminal_id] != value or signal_domains[terminal_id] != domain)
+		if has_power or conflicting_signal:
+			fault = "signal_conflict"
+			fan_running = false
+			return
+		signals[terminal_id] = value
+		signal_domains[terminal_id] = domain
+
+
+func _parts(kind: String) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	for cell: Vector2i in board:
+		if board[cell][0] == kind:
+			found.append(cell)
+	return found
 
 
 static func terminal(cell: Vector2i, side: int) -> Vector3i:
 	return Vector3i(cell.x, cell.y, side)
 
 
-func _connected_to(start: Vector3i) -> Dictionary:
+func _pin(cell: Vector2i, side: int) -> Vector3i:
+	return terminal(cell, (side + int(board[cell][1])) % 4)
+
+
+func _connected_to(start: Vector3i, domain: int, upstream: bool = false) -> Dictionary:
 	var visited := {start: true}
 	var queue: Array[Vector3i] = [start]
 	while not queue.is_empty():
 		var pin: Vector3i = queue.pop_back()
 		var cell := Vector2i(pin.x, pin.y)
 		var adjacent: Vector2i = cell + DIRECTIONS[pin.z]
-		var opposite := (pin.z + 2) % DIRECTIONS.size()
-		if opposite in ports(board.get(adjacent, [])):
+		var opposite := (pin.z + 2) % 4
+		if opposite in ports(board.get(adjacent, []), domain):
 			_visit(terminal(adjacent, opposite), visited, queue)
 		var tile: Array = board[cell]
-		if TRACE_PORTS.has(tile[0]) or (tile[0] == "switch" and switch_closed):
-			for side in ports(tile):
+		if TRACE_PORTS.has(tile[0]) or (tile[0] == "switch" and inputs.switch_closed):
+			for side in ports(tile, domain):
 				_visit(terminal(cell, side), visited, queue)
+		elif tile[0] == "diode":
+			var entry := _pin(cell, Side.EAST if upstream else Side.WEST)
+			if pin == entry:
+				_visit(_pin(cell, Side.WEST if upstream else Side.EAST), visited, queue)
 	return visited
 
 

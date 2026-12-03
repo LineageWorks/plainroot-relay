@@ -5,11 +5,10 @@ Players inspect live signals, edit a circuit, and run repeatable tests. The
 campaign introduces a new idea through a build, a modification, and a repair
 for each machine. There is no time pressure on editing.
 
-**Current build.** Fan Bench is playable with trace editing, undo, manual
-switch input, a 20 ms simulation step, short-circuit detection, and open and
-closed switch tests. Relay follows the Plainroot system theme and ships in
-English, German, Russian, Arabic, and Hebrew. The milestones below describe
-planned work.
+**Current build.** The fan chapter is playable with three scenarios, hints,
+optional targets, saved progression, and a shared fixed-step test runner.
+Relay follows the Plainroot system theme and ships in English, German,
+Russian, Arabic, and Hebrew.
 
 ## Delivery order
 
@@ -27,17 +26,12 @@ and project formats.
 
 ## Next implementation milestone
 
-1. Move Fan Bench's starting board and its two checks into a scenario
-   definition. Keep its existing board and test behavior as the baseline.
-2. Add a scenario selector and one test runner that takes the current board,
-   a fresh machine, and a case definition. Report a failure beside the
-   machine and let the player inspect the corresponding signal.
-3. Implement the temperature sensor, comparator, and fan driver needed for
-   Warm Workshop. Add a temperature input in the workbench and ship the
-   scenario once its reference and starter both produce the expected results.
-4. Add the directional diode and reverse-supply fixture for Backward Fan.
-   Use the resulting three-level chapter to playtest hints, focus order,
-   and the clarity of failure reports before building the gate.
+1. Add the sliding gate's position and end-stop signals to the fixed-step
+   model. Introduce open and close inputs and a visible gate preview.
+2. Author Gate Jog as the first gate scenario. Verify both directions,
+   stopping at the matching limit, and interlocking simultaneous requests.
+3. Reuse that gate in Clear Doorway, then use the timed obstruction fixture
+   to author and verify Reopen.
 
 ## Release checks
 

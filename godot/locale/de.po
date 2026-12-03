@@ -54,12 +54,6 @@ msgstr "Simulation zurücksetzen"
 msgid "Run tests"
 msgstr "Tests ausführen"
 
-msgid "Check the fan with the switch open and closed."
-msgstr "Prüfe den Lüfter bei offenem und geschlossenem Schalter."
-
-msgid "This model uses an ideal switch and motor. A motor needs a complete path to both battery terminals."
-msgstr "Dieses Modell verwendet einen idealen Schalter und Motor. Der Motor braucht eine durchgehende Verbindung zu beiden Batteriepolen."
-
 msgid "Switch closed"
 msgstr "Schalter geschlossen"
 
@@ -131,3 +125,94 @@ msgstr "Lüfter läuft"
 
 msgid "Fan stopped"
 msgstr "Lüfter steht"
+
+msgid "Scenario"
+msgstr "Szenario"
+
+msgid "Hint"
+msgstr "Hinweis"
+
+msgid "Close the switch and follow the supply path. Then check the return from the motor."
+msgstr "Schließe den Schalter und verfolge die Zuleitung. Prüfe dann die Rückleitung vom Motor."
+
+msgid "Warm Workshop"
+msgstr "Warme Werkstatt"
+
+msgid "Connect the temperature sensor and comparator so the fan runs when the workshop is warm."
+msgstr "Verbinde den Temperatursensor und den Komparator, damit der Lüfter in der warmen Werkstatt läuft."
+
+msgid "Place the sensor and comparator in the signal row. Connect the sensor to the comparator and the comparator to the fan driver."
+msgstr "Setze den Sensor und den Komparator in die Signalreihe. Verbinde den Sensor mit dem Komparator und den Komparator mit dem Lüftertreiber."
+
+msgid "Workshop at 20"
+msgstr "Werkstatt bei 20"
+
+msgid "Workshop at 32"
+msgstr "Werkstatt bei 32"
+
+msgid "Workshop cools down"
+msgstr "Werkstatt kühlt ab"
+
+msgid "Backward Fan"
+msgstr "Verpolter Lüfter"
+
+msgid "Repair the fan circuit and keep the fan stopped when the battery is reversed."
+msgstr "Repariere den Stromkreis. Der Lüfter soll bei verpolter Batterie stehen bleiben."
+
+msgid "Check which way the diode conducts. A wire in its place would power the fan with either battery polarity."
+msgstr "Prüfe, in welche Richtung die Diode leitet. Ein Draht an ihrer Stelle würde den Lüfter bei beiden Polaritäten versorgen."
+
+msgid "Normal supply"
+msgstr "Normale Polarität"
+
+msgid "Reversed supply"
+msgstr "Umgekehrte Polarität"
+
+msgid "Workshop temperature"
+msgstr "Werkstatttemperatur"
+
+msgid "Reverse battery"
+msgstr "Batterie umpolen"
+
+msgid "Run the scenario tests to check your circuit."
+msgstr "Führe die Szenariotests aus, um deinen Stromkreis zu prüfen."
+
+#, python-format
+msgid "At %d ms: %s."
+msgstr "Bei %d ms: %s."
+
+msgid "A motor needs a complete path to both battery terminals."
+msgstr "Der Motor braucht eine durchgehende Verbindung zu beiden Batteriepolen."
+
+msgid "Conflicting signals"
+msgstr "Widersprüchliche Signale"
+
+msgid "Fan driver"
+msgstr "Lüftertreiber"
+
+msgid "Temperature sensor"
+msgstr "Temperatursensor"
+
+msgid "Comparator"
+msgstr "Komparator"
+
+msgid "Diode"
+msgstr "Diode"
+
+msgid "Workshop at 25"
+msgstr "Werkstatt bei 25"
+
+msgid "Workshop at 26"
+msgstr "Werkstatt bei 26"
+
+msgid "Scenario complete"
+msgstr "Szenario abgeschlossen"
+
+msgid "Optional target met"
+msgstr "Zusatzziel erreicht"
+
+msgid "The next scenario is available in the scenario list."
+msgstr "Das nächste Szenario ist in der Szenarioliste verfügbar."
+
+msgid "Campaign progress could not be saved."
+msgstr "Der Kampagnenfortschritt konnte nicht gespeichert werden."

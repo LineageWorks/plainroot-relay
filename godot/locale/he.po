@@ -54,12 +54,6 @@ msgstr "איפוס ההדמיה"
 msgid "Run tests"
 msgstr "הרצת בדיקות"
 
-msgid "Check the fan with the switch open and closed."
-msgstr "בדקו את המאוורר כשהמתג פתוח וכשהוא סגור."
-
-msgid "This model uses an ideal switch and motor. A motor needs a complete path to both battery terminals."
-msgstr "הדגם משתמש במתג ובמנוע אידיאליים. המנוע זקוק למסלול רציף אל שני הדקי הסוללה."
-
 msgid "Switch closed"
 msgstr "המתג סגור"
 
@@ -131,3 +125,94 @@ msgstr "המאוורר פועל"
 
 msgid "Fan stopped"
 msgstr "המאוורר עצור"
+
+msgid "Scenario"
+msgstr "תרחיש"
+
+msgid "Hint"
+msgstr "רמז"
+
+msgid "Close the switch and follow the supply path. Then check the return from the motor."
+msgstr "סגרו את המתג ועקבו אחר מסלול ההזנה. לאחר מכן בדקו את המסלול החוזר מהמנוע."
+
+msgid "Warm Workshop"
+msgstr "סדנה חמה"
+
+msgid "Connect the temperature sensor and comparator so the fan runs when the workshop is warm."
+msgstr "חברו את חיישן הטמפרטורה והמשווה כך שהמאוורר יפעל כשהסדנה מתחממת."
+
+msgid "Place the sensor and comparator in the signal row. Connect the sensor to the comparator and the comparator to the fan driver."
+msgstr "הציבו את החיישן והמשווה בשורת האותות. חברו את החיישן למשווה ואת המשווה לבקר המאוורר."
+
+msgid "Workshop at 20"
+msgstr "הטמפרטורה בסדנה היא 20"
+
+msgid "Workshop at 32"
+msgstr "הטמפרטורה בסדנה היא 32"
+
+msgid "Workshop cools down"
+msgstr "הסדנה מתקררת"
+
+msgid "Backward Fan"
+msgstr "מאוורר בקוטביות הפוכה"
+
+msgid "Repair the fan circuit and keep the fan stopped when the battery is reversed."
+msgstr "תקנו את המעגל כך שהמאוורר יישאר כבוי כשהסוללה מחוברת בקוטביות הפוכה."
+
+msgid "Check which way the diode conducts. A wire in its place would power the fan with either battery polarity."
+msgstr "בדקו באיזה כיוון הדיודה מוליכה. חוט במקומה יפעיל את המאוורר בשתי הקוטביויות."
+
+msgid "Normal supply"
+msgstr "הזנה בקוטביות רגילה"
+
+msgid "Reversed supply"
+msgstr "הזנה בקוטביות הפוכה"
+
+msgid "Workshop temperature"
+msgstr "טמפרטורה בסדנה"
+
+msgid "Reverse battery"
+msgstr "היפוך קוטביות הסוללה"
+
+msgid "Run the scenario tests to check your circuit."
+msgstr "הריצו את בדיקות התרחיש כדי לבדוק את המעגל."
+
+#, python-format
+msgid "At %d ms: %s."
+msgstr "לאחר %d אלפיות שנייה: %s."
+
+msgid "A motor needs a complete path to both battery terminals."
+msgstr "המנוע זקוק למסלול רציף אל שני הדקי הסוללה."
+
+msgid "Conflicting signals"
+msgstr "אותות סותרים"
+
+msgid "Fan driver"
+msgstr "בקר המאוורר"
+
+msgid "Temperature sensor"
+msgstr "חיישן טמפרטורה"
+
+msgid "Comparator"
+msgstr "משווה"
+
+msgid "Diode"
+msgstr "דיודה"
+
+msgid "Workshop at 25"
+msgstr "הטמפרטורה בסדנה היא 25"
+
+msgid "Workshop at 26"
+msgstr "הטמפרטורה בסדנה היא 26"
+
+msgid "Scenario complete"
+msgstr "התרחיש הושלם"
+
+msgid "Optional target met"
+msgstr "היעד הנוסף הושג"
+
+msgid "The next scenario is available in the scenario list."
+msgstr "התרחיש הבא זמין ברשימת התרחישים."
+
+msgid "Campaign progress could not be saved."
+msgstr "לא ניתן היה לשמור את ההתקדמות במערכה."
