@@ -297,6 +297,12 @@ func _exercise_assembly(workbench: Control) -> void:
 	workbench._step_once()
 	_check(workbench.circuit.fan_running, "fan template is functional")
 	workbench._capture_initial()
+	_check(not auto_accept_quit, "workbench handles window close requests")
+	workbench.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	_check(workbench.discard_dialog.visible, "closing prompts for unsaved Free Assembly edits")
+	workbench.discard_dialog.get_cancel_button().pressed.emit()
+	workbench.discard_dialog.hide()
+	_check(workbench.assembly_dirty and workbench.circuit.fan_running, "cancel preserves the active project")
 	var project: Dictionary = workbench.assembly_project
 	var path := "user://fan-project.relay.json"
 	var copy_path := "user://fan-copy.relay.json"
@@ -335,6 +341,11 @@ func _exercise_challenge(workbench: Control) -> void:
 	workbench._new_project(1)
 	workbench._new_challenge()
 	var draft: Dictionary = workbench.challenge_draft
+	workbench.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	_check(workbench.discard_dialog.visible, "closing prompts for an active challenge draft")
+	workbench.discard_dialog.get_cancel_button().pressed.emit()
+	workbench.discard_dialog.hide()
+	_check(workbench.challenge_draft.has("reference"), "cancel preserves the challenge reference")
 	draft.goal = "Repair the fan circuit."
 	draft.hint = "Look at the supply trace."
 	draft.limits.straight = 8
