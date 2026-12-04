@@ -78,6 +78,7 @@ var palette: Array[Button] = []
 
 
 func _ready() -> void:
+	get_tree().auto_accept_quit = false
 	backdrop = ColorRect.new()
 	backdrop.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	backdrop.mouse_filter = MOUSE_FILTER_IGNORE
@@ -141,6 +142,22 @@ func _ready() -> void:
 	poll.timeout.connect(_check_system_theme)
 	add_child(poll)
 	poll.start()
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_WM_CLOSE_REQUEST or not is_node_ready():
+		return
+	var warnings := PackedStringArray()
+	if assembly_dirty:
+		warnings.append(tr("Discard the unsaved changes in this project?"))
+	if challenge_draft.has("reference"):
+		warnings.append(tr("Discard this challenge draft?"))
+	if warnings.is_empty():
+		get_tree().quit()
+		return
+	discard_action = get_tree().quit
+	discard_dialog.dialog_text = "\n".join(warnings)
+	discard_dialog.popup_centered()
 
 
 func _arrange_panels() -> void:
