@@ -16,7 +16,8 @@ just test-relay
 just stage-relay
 ```
 
-Run these commands from the Games root with the sibling Plainroot API built.
+Run these commands from the [Plainroot Games](https://github.com/LineageWorks/plainroot-games)
+root with its submodules initialized and the sibling Plainroot API built.
 Relay uses the workspace Godot toolchain, Godot gettext catalogs, and the
 shared `plainroot-godot` extension. It follows Plainroot Appearance while
 open and uses the system color-scheme preference as its fallback. The
