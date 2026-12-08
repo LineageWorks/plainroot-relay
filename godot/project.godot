@@ -14,7 +14,6 @@ window/size/viewport_width=1060
 window/size/viewport_height=680
 window/size/window_width_override=1060
 window/size/window_height_override=680
-window/stretch/mode="canvas_items"
 
 [internationalization]
 locale/translations=PackedStringArray("res://locale/de.po", "res://locale/ru.po", "res://locale/ar.po", "res://locale/he.po")

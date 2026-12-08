@@ -86,6 +86,7 @@ func _ready() -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	scroll.follow_focus = true
 	add_child(scroll)
 	page = _margin(scroll, 0)
 	page.size_flags_horizontal = SIZE_EXPAND_FILL

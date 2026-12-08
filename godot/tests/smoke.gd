@@ -43,9 +43,11 @@ func _exercise() -> void:
 	_check(workbench.backdrop.color == initial_tokens.surface, "uses the Plainroot system surface")
 	_check(workbench.theme.get_color("font_color", "Label") == initial_tokens.on_surface,
 		"uses the Plainroot system foreground")
-	for viewport_size in [Vector2(390, 844), Vector2(768, 1024), Vector2(1366, 768)]:
-		workbench.size = viewport_size
+	for viewport_size in [Vector2i(390, 844), Vector2i(768, 1024), Vector2i(1366, 768)]:
+		root.size = viewport_size
 		await process_frame
+		_check(Vector2i(workbench.size) == viewport_size,
+			"workbench uses the window size at %s" % viewport_size)
 		_check(workbench.page.get_combined_minimum_size().x <= viewport_size.x,
 			"workbench fits at %s" % viewport_size)
 		_check(workbench.columns.vertical == (viewport_size.x < workbench.TWO_COLUMN_WIDTH),
@@ -63,6 +65,7 @@ func _exercise() -> void:
 	var return_trace: Button = workbench.cells[RETURN_EDIT]
 	return_trace.grab_focus()
 	var scroll := workbench.page.get_parent() as ScrollContainer
+	_check(scroll.follow_focus, "workbench scroll follows keyboard focus")
 	scroll.ensure_control_visible(supply)
 	await process_frame
 	var motion := InputEventMouseMotion.new()
