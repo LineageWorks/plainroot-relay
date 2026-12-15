@@ -1,0 +1,732 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Plainroot Relay 0.1.0\n"
+"PO-Revision-Date: 2026-12-09 11:26+0200\n"
+"Last-Translator: PlainrootDE contributors\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Plainroot Relay"
+msgstr "Plainroot Relay"
+
+msgid "Fan Bench"
+msgstr "Banco di prova della ventola"
+
+msgid "Complete the circuit so the fan runs only when the switch is closed."
+msgstr "Completa il circuito affinché la ventola funzioni solo quando l'interruttore è chiuso."
+
+msgid "Circuit board"
+msgstr "Scheda del circuito"
+
+msgid "Select a tile. Rotate it or choose a trace from the tray."
+msgstr "Seleziona una tessera. Ruotala o scegli una traccia dal vassoio."
+
+msgid "Clear tile"
+msgstr "Cancella tessera"
+
+msgid "Rotate"
+msgstr "Ruota"
+
+msgid "Undo"
+msgstr "Annulla"
+
+msgid "Reset board"
+msgstr "Reimposta scheda"
+
+msgid "Use Tab and the arrow keys to move. Press R to rotate or Ctrl+Z to undo."
+msgstr "Usa Tab e i tasti freccia per spostarti. Premi R per ruotare o Ctrl+Z per annullare."
+
+msgid "Cooling fan"
+msgstr "Ventola di raffreddamento"
+
+msgid "Close switch"
+msgstr "Chiudi interruttore"
+
+msgid "Step"
+msgstr "Passo"
+
+msgid "Reset simulation"
+msgstr "Reimposta simulazione"
+
+msgid "Run tests"
+msgstr "Esegui test"
+
+msgid "Switch closed"
+msgstr "Interruttore chiuso"
+
+msgid "Switch open"
+msgstr "Interruttore aperto"
+
+msgid "Pass"
+msgstr "Superato"
+
+msgid "Fail"
+msgstr "Non superato"
+
+msgid "Short circuit"
+msgstr "Cortocircuito"
+
+#, python-format
+msgid "%s — %s"
+msgstr "%s — %s"
+
+#, python-format
+msgid "At %d ms: expected %s, got %s."
+msgstr "A %d ms: previsto %s, ottenuto %s."
+
+#, python-format
+msgid "Selected tile: %s"
+msgstr "Tessera selezionata: %s"
+
+#, python-format
+msgid "Fixed tile: %s"
+msgstr "Tessera fissa: %s"
+
+msgid "Pause"
+msgstr "Pausa"
+
+msgid "Run"
+msgstr "Esegui"
+
+#, python-format
+msgid "%s, powered"
+msgstr "%s, alimentato"
+
+#, python-format
+msgid "Row %d, column %d: %s"
+msgstr "Riga %d, colonna %d: %s"
+
+msgid "Battery"
+msgstr "Batteria"
+
+msgid "Switch"
+msgstr "Interruttore"
+
+msgid "Motor"
+msgstr "Motore"
+
+msgid "Straight trace"
+msgstr "Traccia dritta"
+
+msgid "Elbow trace"
+msgstr "Traccia angolare"
+
+msgid "Junction"
+msgstr "Giunzione"
+
+msgid "Empty tile"
+msgstr "Tessera vuota"
+
+msgid "Fan running"
+msgstr "Ventola in funzione"
+
+msgid "Fan stopped"
+msgstr "Ventola ferma"
+
+msgid "Scenario"
+msgstr "Scenario"
+
+msgid "Hint"
+msgstr "Suggerimento"
+
+msgid "Close the switch and follow the supply path. Then check the return from the motor."
+msgstr "Chiudi l'interruttore e segui il percorso di alimentazione. Poi controlla il ritorno dal motore."
+
+msgid "Warm Workshop"
+msgstr "Officina calda"
+
+msgid "Connect the temperature sensor and comparator so the fan runs when the workshop is warm."
+msgstr "Collega il sensore di temperatura e il comparatore affinché la ventola si avvii quando l'officina è calda."
+
+msgid "Place the sensor and comparator in the signal row. Connect the sensor to the comparator and the comparator to the fan driver."
+msgstr "Posiziona il sensore e il comparatore nella fila dei segnali. Collega il sensore al comparatore e il comparatore al driver della ventola."
+
+msgid "Workshop at 20"
+msgstr "Officina a 20"
+
+msgid "Workshop at 32"
+msgstr "Officina a 32"
+
+msgid "Workshop cools down"
+msgstr "L'officina si raffredda"
+
+msgid "Backward Fan"
+msgstr "Ventola invertita"
+
+msgid "Repair the fan circuit and keep the fan stopped when the battery is reversed."
+msgstr "Ripara il circuito della ventola e mantienila ferma quando la batteria è invertita."
+
+msgid "Check which way the diode conducts. A wire in its place would power the fan with either battery polarity."
+msgstr "Controlla in che direzione conduce il diodo. Un filo al suo posto alimenterebbe la ventola con entrambe le polarità della batteria."
+
+msgid "Normal supply"
+msgstr "Alimentazione normale"
+
+msgid "Reversed supply"
+msgstr "Alimentazione invertita"
+
+msgid "Workshop temperature"
+msgstr "Temperatura dell'officina"
+
+msgid "Reverse battery"
+msgstr "Batteria invertita"
+
+msgid "Run the scenario tests to check your circuit."
+msgstr "Esegui i test dello scenario per controllare il circuito."
+
+#, python-format
+msgid "At %d ms: %s."
+msgstr "A %d ms: %s."
+
+msgid "A motor needs a complete path to both battery terminals."
+msgstr "Un motore richiede un percorso completo verso entrambi i terminali della batteria."
+
+msgid "Conflicting signals"
+msgstr "Segnali in conflitto"
+
+msgid "Fan driver"
+msgstr "Driver della ventola"
+
+msgid "Temperature sensor"
+msgstr "Sensore di temperatura"
+
+msgid "Comparator"
+msgstr "Comparatore"
+
+msgid "Diode"
+msgstr "Diodo"
+
+msgid "Workshop at 25"
+msgstr "Officina a 25"
+
+msgid "Workshop at 26"
+msgstr "Officina a 26"
+
+msgid "Scenario complete"
+msgstr "Scenario completato"
+
+msgid "Optional target met"
+msgstr "Obiettivo facoltativo raggiunto"
+
+msgid "The next scenario is available in the scenario list."
+msgstr "Il prossimo scenario è disponibile nell'elenco degli scenari."
+
+msgid "Campaign progress could not be saved."
+msgstr "Impossibile salvare i progressi della campagna."
+
+msgid "Gate Jog"
+msgstr "Movimento del cancello"
+
+msgid "Move the gate in both directions and make it stop at each end."
+msgstr "Muovi il cancello in entrambe le direzioni e fallo fermare a ciascuna estremità."
+
+msgid "Follow each button to the driver. Connect the open-limit sensor to the open-side contact."
+msgstr "Segui ciascun pulsante fino all'azionamento. Collega il sensore di finecorsa di apertura al contatto sul lato di apertura."
+
+msgid "Open to the limit"
+msgstr "Apri fino al finecorsa"
+
+msgid "Close to the limit"
+msgstr "Chiudi fino al finecorsa"
+
+msgid "Both directions requested"
+msgstr "Richieste in entrambe le direzioni"
+
+msgid "Clear Doorway"
+msgstr "Libera il passaggio"
+
+msgid "Close the gate when the doorway is clear. Ignore close requests while it is blocked."
+msgstr "Chiudi il cancello quando il passaggio è libero. Ignora le richieste di chiusura quando è bloccato."
+
+msgid "Put a cut-off contact in the close path. Connect the optical sensor to its upper port."
+msgstr "Inserisci un contatto di interruzione nel circuito di chiusura. Collega il sensore ottico alla porta superiore."
+
+msgid "Clear close"
+msgstr "Chiusura con passaggio libero"
+
+msgid "Blocked close"
+msgstr "Chiusura con passaggio bloccato"
+
+msgid "Open with obstruction"
+msgstr "Apri in presenza di un ostacolo"
+
+msgid "Reopen"
+msgstr "Riapertura"
+
+msgid "Close the gate when clear. If an obstacle appears during closing, reopen the gate."
+msgstr "Chiudi il cancello quando il passaggio è libero. Se compare un ostacolo durante la chiusura, riapri il cancello."
+
+msgid "Observe the reopen signal at the relay. Follow it upward to the open-command combiner."
+msgstr "Osserva il segnale di riapertura sul relè. Seguilo verso l'alto fino al combinatore del comando di apertura."
+
+msgid "Obstacle during closure"
+msgstr "Ostacolo durante la chiusura"
+
+msgid "Obstacle clears before the gate opens"
+msgstr "L'ostacolo scompare prima che il cancello si apra"
+
+msgid "Gate opening"
+msgstr "Apertura del cancello"
+
+msgid "Sliding gate"
+msgstr "Cancello scorrevole"
+
+msgid "The gate driver stops if it receives both directions at once."
+msgstr "L'azionamento del cancello si arresta se riceve entrambe le direzioni contemporaneamente."
+
+msgid "Hold open"
+msgstr "Mantieni aperto"
+
+msgid "Hold close"
+msgstr "Mantieni chiuso"
+
+msgid "Obstruction present"
+msgstr "Ostacolo presente"
+
+#, python-format
+msgid "At %d ms: unexpected state %s."
+msgstr "A %d ms: stato imprevisto %s."
+
+msgid "Both requests blocked"
+msgstr "Entrambe le richieste sono bloccate"
+
+msgid "Closing"
+msgstr "Chiusura in corso"
+
+msgid "Opening"
+msgstr "Apertura in corso"
+
+msgid "Gate stopped"
+msgstr "Cancello fermo"
+
+msgid "At open limit"
+msgstr "Al finecorsa di apertura"
+
+msgid "Away from open limit"
+msgstr "Lontano dal finecorsa di apertura"
+
+msgid "At closed limit"
+msgstr "Al finecorsa di chiusura"
+
+msgid "Away from closed limit"
+msgstr "Lontano dal finecorsa di chiusura"
+
+msgid "Directions available"
+msgstr "Direzioni disponibili"
+
+msgid "Open command"
+msgstr "Comando di apertura"
+
+msgid "Close command"
+msgstr "Comando di chiusura"
+
+msgid "Open-limit sensor"
+msgstr "Sensore di finecorsa di apertura"
+
+msgid "Closed-limit sensor"
+msgstr "Sensore di finecorsa di chiusura"
+
+msgid "Optical sensor"
+msgstr "Sensore ottico"
+
+msgid "Cut-off contact"
+msgstr "Contatto di interruzione"
+
+msgid "Reopen relay"
+msgstr "Relè di riapertura"
+
+msgid "Open-command combiner"
+msgstr "Combinatore del comando di apertura"
+
+msgid "Gate driver"
+msgstr "Azionamento del cancello"
+
+msgid "First Parcel"
+msgstr "Primo pacco"
+
+msgid "Send marked parcel A to the upper chute and unmarked parcel B to the lower chute."
+msgstr "Invia il pacco contrassegnato A allo scivolo superiore e il pacco non contrassegnato B a quello inferiore."
+
+msgid "Connect the marker sensor to the diverter. Its signal stays on until the marked parcel exits."
+msgstr "Collega il sensore di contrassegno al deviatore. Il segnale resta attivo finché il pacco contrassegnato non esce."
+
+msgid "Marked parcel on slow belt"
+msgstr "Pacco contrassegnato sul nastro lento"
+
+msgid "Unmarked parcel on slow belt"
+msgstr "Pacco non contrassegnato sul nastro lento"
+
+msgid "Marked parcel on fast belt"
+msgstr "Pacco contrassegnato sul nastro veloce"
+
+msgid "Unmarked parcel on fast belt"
+msgstr "Pacco non contrassegnato sul nastro veloce"
+
+msgid "Hold the Diverter"
+msgstr "Mantieni il deviatore"
+
+msgid "Hold the marked route until the parcel clears the diverter at either belt speed."
+msgstr "Mantieni il percorso contrassegnato finché il pacco non supera il deviatore a entrambe le velocità del nastro."
+
+msgid "The marker is now a pulse. Place a hold timer and compare the slow travel time with its duration."
+msgstr "Ora il contrassegno è un impulso. Aggiungi un temporizzatore di mantenimento e confronta il tempo di percorrenza lento con la sua durata."
+
+msgid "Mixed Queue"
+msgstr "Coda mista"
+
+msgid "Sort A, B, and A in order, then let the diverter return to center."
+msgstr "Smista A, B e A in ordine, poi lascia che il deviatore torni al centro."
+
+msgid "Watch the hold signal when B reaches the detector. Find the wire that resets the timer early."
+msgstr "Osserva il segnale di mantenimento quando B raggiunge il rilevatore. Trova il filo che azzera il temporizzatore in anticipo."
+
+msgid "Mixed queue on slow belt"
+msgstr "Coda mista sul nastro lento"
+
+msgid "Mixed queue on fast belt"
+msgstr "Coda mista sul nastro veloce"
+
+msgid "Hold duration (ms)"
+msgstr "Durata di mantenimento (ms)"
+
+msgid "Parcel sorter"
+msgstr "Smistatore di pacchi"
+
+msgid "The belt advances on each step. The center position sends parcels to the lower chute."
+msgstr "Il nastro avanza a ogni passo. La posizione centrale invia i pacchi allo scivolo inferiore."
+
+msgid "Feed parcel A"
+msgstr "Immetti pacco A"
+
+msgid "Feed parcel B"
+msgstr "Immetti pacco B"
+
+msgid "Fast belt"
+msgstr "Nastro veloce"
+
+msgid "Upper chute selected"
+msgstr "Scivolo superiore selezionato"
+
+msgid "Diverter centered"
+msgstr "Deviatore al centro"
+
+msgid "Marker sensor"
+msgstr "Sensore di contrassegno"
+
+msgid "Arrival sensor"
+msgstr "Sensore di arrivo"
+
+msgid "Hold timer"
+msgstr "Temporizzatore di mantenimento"
+
+msgid "Diverter driver"
+msgstr "Driver del deviatore"
+
+#, python-format
+msgid "Parcel %s to upper chute"
+msgstr "Pacco %s verso lo scivolo superiore"
+
+#, python-format
+msgid "Parcel %s to lower chute"
+msgstr "Pacco %s verso lo scivolo inferiore"
+
+msgid "No parcel exits"
+msgstr "Nessun pacco in uscita"
+
+msgid "Campaign"
+msgstr "Campagna"
+
+msgid "Free Assembly"
+msgstr "Assemblaggio libero"
+
+msgid "Play mode"
+msgstr "Modalità di gioco"
+
+msgid "Project template"
+msgstr "Modello di progetto"
+
+msgid "New project"
+msgstr "Nuovo progetto"
+
+msgid "Open project"
+msgstr "Apri progetto"
+
+msgid "Save project"
+msgstr "Salva progetto"
+
+msgid "Save copy"
+msgstr "Salva copia"
+
+msgid "Use current state for reset"
+msgstr "Usa lo stato corrente per il ripristino"
+
+msgid "Discard the unsaved changes in this project?"
+msgstr "Scartare le modifiche non salvate in questo progetto?"
+
+msgid "Build a circuit and try the machine with your own inputs."
+msgstr "Costruisci un circuito e prova la macchina con i tuoi input."
+
+msgid "Use the tray to place machine parts, then connect their matching ports."
+msgstr "Usa il vassoio per posizionare i componenti, poi collega le porte corrispondenti."
+
+msgid "Relay project"
+msgstr "Progetto Relay"
+
+msgid "Project opened."
+msgstr "Progetto aperto."
+
+msgid "Project saved."
+msgstr "Progetto salvato."
+
+msgid "Reset will return to the current machine inputs and starting position."
+msgstr "Il ripristino riporterà gli input e la posizione iniziale della macchina corrente."
+
+msgid "Could not read the selected file."
+msgstr "Impossibile leggere il file selezionato."
+
+msgid "Could not save the selected file."
+msgstr "Impossibile salvare il file selezionato."
+
+msgid "The file is too large."
+msgstr "Il file è troppo grande."
+
+msgid "This Relay file version is unsupported."
+msgstr "Questa versione del file Relay non è supportata."
+
+msgid "Use a .relay.json file name."
+msgstr "Usa un nome file .relay.json."
+
+msgid "Blank board"
+msgstr "Scheda vuota"
+
+msgid "Fan template"
+msgstr "Modello ventola"
+
+msgid "Gate template"
+msgstr "Modello cancello"
+
+msgid "Sorter template"
+msgstr "Modello smistatore"
+
+#, python-format
+msgid "%d ms · %s"
+msgstr "%d ms · %s"
+
+#, python-format
+msgid "%d ms · %s = %s"
+msgstr "%d ms · %s = %s"
+
+#, python-format
+msgid "%d–%d ms · %s · %s"
+msgstr "%d–%d ms · %s · %s"
+
+msgid "Add a goal and at least one valid test case."
+msgstr "Aggiungi un obiettivo e almeno un caso di test valido."
+
+msgid "Add an expectation and keep each input and check within the timeout."
+msgstr "Aggiungi un'aspettativa e mantieni ogni input e controllo entro il tempo limite."
+
+msgid "Add assertion"
+msgstr "Aggiungi asserzione"
+
+msgid "Add expected exit"
+msgstr "Aggiungi uscita prevista"
+
+msgid "Add test case"
+msgstr "Aggiungi caso di test"
+
+msgid "Add timed input"
+msgstr "Aggiungi input temporizzato"
+
+msgid "Belt speed"
+msgstr "Velocità del nastro"
+
+#, python-format
+msgid "Case %d"
+msgstr "Caso %d"
+
+msgid "Case name"
+msgstr "Nome del caso"
+
+msgid "Challenge authoring"
+msgstr "Creazione sfide"
+
+msgid "Challenge exported."
+msgstr "Sfida esportata."
+
+msgid "Challenge goal"
+msgstr "Obiettivo della sfida"
+
+msgid "Challenge hint"
+msgstr "Suggerimento per la sfida"
+
+msgid "Challenge opened."
+msgstr "Sfida aperta."
+
+msgid "Check type"
+msgstr "Tipo di controllo"
+
+msgid "Chute"
+msgstr "Scivolo"
+
+msgid "Create a challenge from Free Assembly or open a challenge file."
+msgstr "Crea una sfida da Assemblaggio libero o apri un file di sfida."
+
+msgid "Create from Free Assembly"
+msgstr "Crea da Assemblaggio libero"
+
+msgid "Create or open a Free Assembly project first."
+msgstr "Crea o apri prima un progetto di Assemblaggio libero."
+
+msgid "Custom Challenges"
+msgstr "Sfide personalizzate"
+
+msgid "Discard this challenge draft?"
+msgstr "Scartare questa bozza di sfida?"
+
+msgid "Drive direction"
+msgstr "Direzione di movimento"
+
+msgid "Export challenge"
+msgstr "Esporta sfida"
+
+msgid "Fast"
+msgstr "Veloce"
+
+msgid "Feed parcel"
+msgstr "Immetti pacco"
+
+msgid "From (ms)"
+msgstr "Da (ms)"
+
+msgid "Lock or unlock selected tile"
+msgstr "Blocca o sblocca la tessera selezionata"
+
+msgid "Lower chute"
+msgstr "Scivolo inferiore"
+
+msgid "Machine input"
+msgstr "Input macchina"
+
+msgid "Maximum editable parts"
+msgstr "Numero massimo di componenti modificabili"
+
+msgid "Never in state during window"
+msgstr "Non assume mai lo stato durante l'intervallo"
+
+msgid "No cases yet"
+msgstr "Nessun caso per ora"
+
+msgid "Observation"
+msgstr "Osservazione"
+
+msgid "Off"
+msgstr "Disattivata"
+
+msgid "On"
+msgstr "Attivo"
+
+msgid "Open challenge"
+msgstr "Apri sfida"
+
+msgid "Parcel"
+msgstr "Pacco"
+
+#, python-format
+msgid "Parcel %s → %s"
+msgstr "Pacco %s → %s"
+
+msgid "Part to limit"
+msgstr "Componente soggetto al limite"
+
+msgid "Reaches state during window"
+msgstr "Assume lo stato durante l'intervallo"
+
+msgid "Reference captured. Edit the starter board, then add a goal and checks."
+msgstr "Riferimento acquisito. Modifica la scheda iniziale, poi aggiungi un obiettivo e i controlli."
+
+msgid "Relay challenge"
+msgstr "Sfida Relay"
+
+msgid "Remove last assertion"
+msgstr "Rimuovi l'ultima asserzione"
+
+msgid "Remove last case"
+msgstr "Rimuovi l'ultimo caso"
+
+msgid "Remove last exit"
+msgstr "Rimuovi l'ultima uscita"
+
+msgid "Remove last input"
+msgstr "Rimuovi l'ultimo input"
+
+msgid "Select a placed part to change its lock."
+msgstr "Seleziona un componente posizionato per modificarne il blocco."
+
+msgid "Set part limit"
+msgstr "Imposta limite componenti"
+
+msgid "Slow"
+msgstr "Lento"
+
+msgid "Starting gate position"
+msgstr "Posizione iniziale del cancello"
+
+msgid "State at time"
+msgstr "Stato all'istante"
+
+msgid "Test cases"
+msgstr "Casi di test"
+
+msgid "The challenge has reached its case limit."
+msgstr "La sfida ha raggiunto il limite di casi."
+
+msgid "The current board is now the private reference."
+msgstr "La scheda corrente è ora il riferimento privato."
+
+#, python-format
+msgid "The reference circuit failed: %s"
+msgstr "Il circuito di riferimento non ha superato il test: %s"
+
+msgid "The reference must respect the starter locks and part limits."
+msgstr "Il riferimento deve rispettare i blocchi iniziali e i limiti dei componenti."
+
+msgid "The reference passes, but the starter already passes every test."
+msgstr "Il riferimento supera i test, ma la scheda iniziale li supera già tutti."
+
+msgid "The reference passes. The starter needs a repair."
+msgstr "Il riferimento supera i test. La scheda iniziale richiede una correzione."
+
+msgid "The selected file is invalid for this Relay mode."
+msgstr "Il file selezionato non è valido per questa modalità Relay."
+
+msgid "The starter exceeds an editable part limit."
+msgstr "La scheda iniziale supera il limite dei componenti modificabili."
+
+msgid "Time (ms)"
+msgstr "Tempo (ms)"
+
+msgid "Timeout (ms)"
+msgstr "Tempo limite (ms)"
+
+msgid "To (ms)"
+msgstr "A (ms)"
+
+msgid "Upper chute"
+msgstr "Scivolo superiore"
+
+msgid "Use a .relay-challenge.json file name."
+msgstr "Usa un nome file .relay-challenge.json."
+
+msgid "Use this board as reference"
+msgstr "Usa questa scheda come riferimento"
+
+msgid "Validate reference and starter"
+msgstr "Convalida riferimento e scheda iniziale"
+
+msgid "Value"
+msgstr "Valore"

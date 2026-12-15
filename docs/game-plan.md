@@ -29,7 +29,7 @@ should give the player a place to look next.
 On a wide display, place the board and machine side by side. On a narrow
 display, stack them and keep the active control and test result reachable
 by focus and scroll. Use the shared Plainroot theme and matching machine
-artwork. Localize authored text and controls for English, German, Russian,
+artwork. Localize authored text and controls for English, German, Italian, Russian,
 Arabic, and Hebrew. Translate prose and presentation labels while keeping
 circuit IDs, board axes, and simulation units stable.
 

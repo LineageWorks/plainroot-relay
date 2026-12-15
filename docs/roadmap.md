@@ -9,7 +9,7 @@ for each machine. There is no time pressure on editing.
 with hints, optional targets, saved progression, and a fixed-step test runner.
 Free Assembly supports templates and local project save, load, and duplication.
 Custom Challenges supports constrained starter boards, timed machine tests,
-reference validation, and local sharing. Relay follows the Plainroot system theme and ships in English, German,
+reference validation, and local sharing. Relay follows the Plainroot system theme and ships in English, German, Italian,
 Russian, Arabic, and Hebrew.
 
 ## Delivery order
@@ -36,7 +36,7 @@ and project formats.
 - Play through each chapter with keyboard and pointer. Verify visible focus,
   usable resizing, and that Arabic and Hebrew mirror the workbench controls
   while board coordinates and physical directions stay fixed.
-- Check the Linux export, all five locales, and live system-theme changes.
+- Check the Linux export, all six supported locales, and live system-theme changes.
   Verify successful and failed descriptions using text or symbols as well
   as color.
 - Exercise interrupted saves, corrupted files, version rejection, and a

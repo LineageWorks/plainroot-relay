@@ -16,7 +16,7 @@ window/size/window_width_override=1060
 window/size/window_height_override=680
 
 [internationalization]
-locale/translations=PackedStringArray("res://locale/de.po", "res://locale/ru.po", "res://locale/ar.po", "res://locale/he.po")
+locale/translations=PackedStringArray("res://locale/de.po", "res://locale/ru.po", "res://locale/ar.po", "res://locale/he.po", "res://locale/it.po")
 
 [physics]
 common/physics_ticks_per_second=50
